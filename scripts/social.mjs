@@ -7,6 +7,7 @@ const layouts = {
   10317: ['Land Rover\nDefender 90', 760, 656, 843, 67],
   77984: ['Jurassic Park\nJeep Wrangler', 868, 665, 847, 62],
   75419: ['Death Star', 810, 584, 837, 78],
+  75192: ['Millennium\nFalcon', 850, 656, 840, 66],
   42171: ['Mercedes-AMG\nF1 W14', 925, 626, 828, 56],
 }
 

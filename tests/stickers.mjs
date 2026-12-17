@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { compile } from '../src/timeline.js'
 
-for (const [id, count] of Object.entries({ 10317: 10, 42171: 74, 75419: 50, 77984: 28 })) {
+for (const [id, count] of Object.entries({ 10317: 10, 42171: 74, 75192: 12, 75419: 50, 77984: 28 })) {
   const root = id === '10317' ? 'public/' : 'public/sets/' + id + '/'
   const read = (name) => JSON.parse(readFileSync(root + name))
   const { bricks } = compile(read('build.json'))

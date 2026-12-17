@@ -63,5 +63,18 @@
   "books": 1,
   "bags": 12,
   "revision": "e436b5e0ecf33fed"
+ },
+ {
+  "id": "75192",
+  "title": "Millennium Falcon",
+  "first": 1,
+  "last": 442,
+  "end": 442,
+  "mode": "3d",
+  "guided": true,
+  "cover": "finished",
+  "books": 1,
+  "bags": 17,
+  "revision": "353ce100fa42ff41"
  }
 ]

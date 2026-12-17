@@ -179,15 +179,19 @@ export async function viewer(container, data, changed) {
     g.setIndex(new T.BufferAttribute(new Uint32Array(raw, start, count), 1))
     start += count * 4
     const edge = new Float32Array(raw, start, edgeCount * 6)
-    const rgb = new Float32Array(n * 3),
+    // Opaque prints on transparent parts (such as the Falcon canopy) keep
+    // their own opacity. LDraw color 16 inherits the part's glazing.
+    const glass = palette[color]?.[2] < 200
+    const channels = glass ? 4 : 3
+    const rgb = new Float32Array(n * channels),
       cache = {}
     for (let i = 0; i < n; i++) {
       const c = colors[i] === 16 ? color : colors[i]
-      ;(cache[c] ??= shade(c)).toArray(rgb, i * 3)
+      ;(cache[c] ??= shade(c)).toArray(rgb, i * channels)
+      if (glass) rgb[i * channels + 3] = palette[c]?.[2] < 200 ? 0.26 : 1
     }
-    g.setAttribute('color', new T.BufferAttribute(rgb, 3))
+    g.setAttribute('color', new T.BufferAttribute(rgb, channels))
     g.computeBoundingBox()
-    const glass = palette[color]?.[2] < 200
     const Material = prints ? StickerMaterial : T.MeshStandardMaterial
     const mat = new Material({
       map: prints ? atlas : null,
@@ -197,7 +201,6 @@ export async function viewer(container, data, changed) {
       roughness: glass ? 0.16 : color === 256 ? 0.76 : 0.305,
       metalness: color === 179 ? 0.48 : 0.025,
       transparent: glass,
-      opacity: glass ? 0.26 : 1,
       depthWrite: !glass,
     })
     mat.forceSinglePass = true

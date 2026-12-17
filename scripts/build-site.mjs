@@ -4,7 +4,7 @@ import { build } from 'vite'
 import { setURL, sitePath } from '../src/routes.js'
 
 // Only publish reviewed 3D models. Local imports and instruction scans stay private.
-const ids = ['10317', '77984', '75419', '42171']
+const ids = ['10317', '77984', '75419', '42171', '75192']
 const library = JSON.parse(readFileSync('public/library.json', 'utf8'))
 const books = ids.map((id) => {
   const book = library.find((entry) => entry.id === id)

@@ -21,7 +21,7 @@ For a hosted build, run `npm run build -- --base https://example.com/` using you
 
 ### Publish the portfolio player
 
-[Open Brickplay](https://miguelsolorio.com/projects/brickplay/). Run `npm run build:site` to produce `dist/site/` with the four reviewed 3D models. The public player uses a static page per set, such as [Jeep Wrangler](https://miguelsolorio.com/projects/brickplay/set/77984/). Append `?page=90` or `?view=finished` to link directly to a build page or finished model. Older `#/set/…` links still open in the player. Copy the updated address from the browser to share the set-specific preview. The Manual button opens the original instructions in a new tab. Scanned pages, page thumbnails and additional local imports stay private.
+[Open Brickplay](https://miguelsolorio.com/projects/brickplay/). Run `npm run build:site` to produce `dist/site/` with the five reviewed 3D models. The public player uses a static page per set, such as [Jeep Wrangler](https://miguelsolorio.com/projects/brickplay/set/77984/). Append `?page=90` or `?view=finished` to link directly to a build page or finished model. Older `#/set/…` links still open in the player. Copy the updated address from the browser to share the set-specific preview. The Manual button opens the original instructions in a new tab. Scanned pages, page thumbnails and additional local imports stay private.
 
 Each published set has a 1200 × 630 Open Graph and Twitter card in `public/social/`. Run `npm run social` with the local dev server running to refresh them from the 3D models. When publishing a new set, add its layout in `scripts/social.mjs` and its ID in `scripts/build-site.mjs`. The site build verifies every preview and deep link.
 
@@ -83,7 +83,7 @@ Press **H** to compare eleven highlights on the same part. **Double outline** is
 
 ## Sticker artwork
 
-The [Mercedes W14](data/42171.md), [Jurassic Park Jeep](data/77984.md), [Death Star](data/75419.md) and Defender use local sticker textures. Each model's credits file lists the artwork sources. The Mercedes booklet renders are optional and stay local. Without them the Manual button opens the LEGO instructions.
+The [Millennium Falcon](data/75192.md), [Mercedes W14](data/42171.md), [Jurassic Park Jeep](data/77984.md), [Death Star](data/75419.md) and Defender use local sticker textures. Each model's credits file lists the artwork sources. The Falcon and Mercedes booklet renders are optional and stay local. Without them the Manual button opens the LEGO instructions.
 
 Each `parts.json` has a `stickers` table keyed by placement index in the compiled timeline. Each entry identifies the host part and its prints. A print specifies a pixel rectangle in `stickers.png` from the top left, a local center, right and down vectors, width and height, and projection depth in LDraw units. A second set of prints can be selected for Jeep #18. The player projects these onto the part surface in all views. The decorated packs include custom sticker surfaces. Rebuilding a raw mesh pack alone will discard these additions. Run `npm test` after changing a model or its placement order.
 
