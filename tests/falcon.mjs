@@ -46,6 +46,51 @@ assert.equal(bricks.filter((b) => b.id === '27507.dat').length, 32)
 assert.equal(bricks.filter((b) => b.n === 726).length, 8)
 const atStep = (n) => bricks.filter((b) => b.n === n)
 const attachment = (n) => ticks.find((t) => t.event.n === n).moving
+
+// Keep the original booklet estimates independent of the generated timeline.
+// Unnumbered figure steps, inspections and joins have no loose-piece callout.
+const callouts = readFileSync('data/75192-review.csv', 'utf8').trim().split(/\r?\n/).slice(1)
+const placements = pages.flatMap((p) =>
+  p.events.filter((e) => e.n && e.parts.length).map((e) => [p, e]),
+)
+assert.equal(callouts.length, 1266)
+assert.equal(placements.length, callouts.length)
+let corrected = 0
+for (const [i, line] of callouts.entries()) {
+  const [pdf, page, bag, step, expected, previous, rendered] = line.split(',').map(Number)
+  const [p, e] = placements[i]
+  assert.deepEqual([p.sourcePage, p.page, p.bag, e.n], [pdf, page, bag, step])
+  assert.equal(e.parts.length, expected, 'Piece count at step ' + step)
+  assert.equal(rendered, expected)
+  if (previous !== expected) corrected++
+}
+assert.equal(corrected, 67)
+
+// Verify the actual replacements as well as their counts.
+const inventory = (n) =>
+  atStep(n)
+    .map((b) => b.id + '/' + b.color)
+    .sort()
+assert.deepEqual(inventory(724), inventory(688))
+for (const n of [852, 861, 892, 900])
+  assert.deepEqual(inventory(n), ['30166.dat/15', '30166.dat/15', '3623.dat/320', '3623.dat/320'])
+for (const [n, qty] of [
+  [193, 2],
+  [1171, 1],
+  [1174, 1],
+])
+  assert.equal(atStep(n).filter((b) => b.id.startsWith('ucs-73983-')).length, qty)
+for (const [n, qty] of [
+  [747, 2],
+  [1156, 1],
+  [1268, 1],
+])
+  assert.equal(atStep(n).filter((b) => b.id === '26599.dat').length, qty)
+assert.equal(atStep(261).filter((b) => b.id === '27263.dat').length, 4)
+assert.equal(atStep(266).filter((b) => b.id === '6141.dat').length, 4)
+for (const n of [833, 834]) assert.equal(atStep(n).filter((b) => b.id === '85861.dat').length, 1)
+assert.equal(atStep(858).filter((b) => b.id === '4477.dat').length, 2)
+
 for (const [n, count] of [
   [147, 6],
   [228, 1],
@@ -69,8 +114,10 @@ assert.equal(attachment(149).length, 6 * 24)
 assert.equal(attachment(150).length, 6 * 63)
 assert.equal(attachment(230).length, 24)
 assert.equal(attachment(231).length, 63)
+assert.equal(attachment(361)[0].n, 328)
 assert.equal(attachment(391).length, 2 * 41)
 assert.equal(attachment(1207)[0].n, 1136)
+assert.equal(attachment(1246)[0].n, 1236)
 assert.deepEqual(
   atStep(1201)
     .slice(0, 2)
