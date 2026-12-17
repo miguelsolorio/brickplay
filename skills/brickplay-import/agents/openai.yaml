@@ -1,4 +1,4 @@
 interface:
   display_name: "Brickplay Manual Import"
-  short_description: "Add LEGO manuals and ordered 3D models to Brickplay"
-  default_prompt: "Use $brickplay-import to add this manual to my Brickplay library, check for a matching 3D model, and verify playback."
+  short_description: "Build and verify brick-by-brick 3D guides from LEGO manuals"
+  default_prompt: "Use $brickplay-import to combine the booklets for this set into one 3D build, reconstruct any missing model or step order, and verify playback."

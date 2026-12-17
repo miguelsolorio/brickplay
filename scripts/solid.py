@@ -3,6 +3,7 @@
 from mesh import mesh
 from ld import files, lines, np, json, Path, custom
 from ctypes import CDLL, c_void_p, c_int
+from itertools import product
 from scipy.ndimage import maximum_filter, minimum_filter
 import subprocess, sys
 
@@ -55,6 +56,7 @@ def slices(low, high, origin):
 
 def audit(pages):
     bricks = []
+    cells = {}
     results = []
     intersections = []
     adj = []
@@ -91,7 +93,15 @@ def audit(pages):
                 s = solid(part)
                 lo, hi, m, d, e, vol = s
                 candidates = []
-                for name, r, b in bricks:
+                # Only test earlier parts sharing a voxel grid cell. Preserve their
+                # input order so the review stays comparable across revisions.
+                nearby = set()
+                for cell in product(*(range(a // 44, (b - 1) // 44 + 1) for a, b in zip(lo, hi))):
+                    entries = cells.setdefault(cell, [])
+                    nearby.update(entries)
+                    entries.append(len(bricks))
+                for idx in sorted(nearby):
+                    name, r, b = bricks[idx]
                     if r != route and not (r == 8 and route in (9, 10, 11)):
                         continue
                     l = np.maximum(lo, b[0])
@@ -113,7 +123,7 @@ def audit(pages):
                         score = clash / max(1, min(vol, b[5]))
                         if deep >= 4 or score > 0.015:
                             intersections.append(
-                                [round(score, 3), clash, deep, item, name]
+                                [float(round(score, 3)), int(clash), int(deep), item, name]
                             )
                 if not candidates:
                     results.append(item)

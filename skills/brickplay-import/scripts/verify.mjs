@@ -1,20 +1,24 @@
-/** Run from Brickplay after npm run offline. Optional second argument saves review images. */
+/** Run from Brickplay. Use --stage DIR for a trial or omit it after npm run offline. */
 import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const [id, captures] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const staged = args[0] === '--stage'
+const root = staged ? args.splice(0, 2)[1] : 'public'
+assert(root, 'Supply the staged public directory')
+const [id, captures] = args
 assert(id && id !== '10317' && /^[a-zA-Z0-9_-]+$/.test(id), 'Supply an imported set ID')
 const { chromium } = createRequire(resolve('package.json'))('playwright')
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
-const library = read('public/library.json')
+const library = read(resolve(root, 'library.json'))
 const matches = library.filter((b) => b.id === id)
 assert.equal(matches.length, 1, 'Expected one library record for ' + id)
 const book = matches[0]
 const model = book.mode === '3d'
-const base = 'public/sets/' + id + '/'
+const base = resolve(root, 'sets', id) + '/'
 const build = read(base + 'build.json')
 assert.equal(build.length, book.last - book.first + 1)
 let parts = 0
@@ -28,7 +32,9 @@ for (const [i, row] of build.entries()) {
 assert.equal(parts > 0, model)
 if (captures) mkdirSync(captures, { recursive: true })
 
-const url = pathToFileURL(resolve('output/Brickplay.html'))
+const url = staged
+  ? new URL(process.env.APP_URL || 'http://127.0.0.1:5173/')
+  : pathToFileURL(resolve('output/Brickplay.html'))
 url.searchParams.set('set', id)
 url.searchParams.set('page', book.first)
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
@@ -39,16 +45,27 @@ try {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text().slice(0, 300))
   })
-  await page.context().setOffline(true)
+  if (staged) {
+    // Only this page sees the staged library. Other tabs keep the installed builds.
+    await page.route('**/library.json', (route) => route.fulfill({ json: library }))
+    await page.route('**/sets/' + id + '/**', (route) => {
+      const path = new URL(route.request().url()).pathname
+      const file = resolve(root, '.' + path)
+      assert(file.startsWith(base))
+      return route.fulfill({ path: file })
+    })
+  } else await page.context().setOffline(true)
   await page.goto(url.href)
   await page.waitForSelector('#loading', { state: 'hidden', timeout: 30000 })
-  const embedded = await page.evaluate(() => {
-    const data = document.getElementById('asset:/library.json').textContent
-    return JSON.parse(
-      new TextDecoder().decode(Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))),
-    )
-  })
-  assert.deepEqual(embedded, library, 'Offline library is stale')
+  if (!staged) {
+    const embedded = await page.evaluate(() => {
+      const data = document.getElementById('asset:/library.json').textContent
+      return JSON.parse(
+        new TextDecoder().decode(Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))),
+      )
+    })
+    assert.deepEqual(embedded, library, 'Offline library is stale')
+  }
   assert.equal(await page.locator('h1').textContent(), book.title)
   assert.equal(await page.locator('body').evaluate((e) => e.classList.contains('reading')), !model)
   await page.locator('#stop').click()
@@ -108,7 +125,7 @@ try {
       mode: book.mode,
       pages: build.length,
       parts,
-      offlinePlayback: true,
+      offlinePlayback: !staged,
       diagramsDecoded: diagrams.size,
     }),
   )

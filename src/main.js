@@ -360,6 +360,9 @@ function preview(v, resetCamera = false) {
   refresh()
   save()
 }
+function sourceLabel(pg) {
+  return 'Book ' + pg.sourceBook + ' · p. ' + pg.sourcePage + (pg.bag ? ' · Bag ' + pg.bag : '')
+}
 function stepTitle(t) {
   if (guided && t.event.n) {
     const prefix = t.pg.section === book.title ? '' : t.pg.section + ' · '
@@ -531,7 +534,7 @@ function refresh() {
     $('pagetitle').textContent = guided ? page.section : page.title
     $('status').textContent = overview
       ? 'Model preview'
-      : !defender && !editions && !guided
+      : !defender && !editions && (!guided || !page.bag)
         ? 'Build guide'
         : page.bag
           ? 'Bag ' + page.bag + ' of ' + bagCount
@@ -559,7 +562,7 @@ function refresh() {
     visible('focus', !overview)
     $('step').textContent = stepTitle(tick)
     $('brick').textContent = guided
-      ? 'Book ' + page.sourceBook + ' · p. ' + page.sourcePage + ' · Bag ' + page.bag
+      ? sourceLabel(page)
       : 'Move ' + (i - page.start + 1) + ' / ' + len
     if (!overview && (!manual || chooseJeep)) tray()
     if (changedPage) diagram()
@@ -716,9 +719,7 @@ function browse() {
         pg.page +
         '</b><small>' +
         pg.title +
-        (guided
-          ? '</small><small>Book ' + pg.sourceBook + ' · p. ' + pg.sourcePage + ' · Bag ' + pg.bag
-          : '') +
+        (guided ? '</small><small>' + sourceLabel(pg) : '') +
         '</small>'
       b.onclick = () => choose(pg.page)
       if (pg === page) b.className = 'selected'
@@ -890,7 +891,7 @@ function help() {
       'small',
       '<p>Use G to browse pages, Space to play or pause and Esc to pause. Drag to move the view and scroll to zoom.</p><p>' +
         (guided
-          ? 'This is an approximate 3D reconstruction. Press M for the original diagrams and G to jump by book, bag or step. The shuttle and display have separate step numbers. Use the arrows to move one brick at a time and Shift with an arrow to change pages. <a href="' +
+          ? 'This is an approximate 3D reconstruction. Press M for the original diagrams and G to browse the books or jump to a printed step within a section. Use the arrows to move one brick at a time and Shift with an arrow to change pages. <a href="' +
             asset('/credits.txt') +
             '" target="_blank">Model and LDraw credits</a>'
           : reading

@@ -1,6 +1,6 @@
 ---
 name: brickplay-import
-description: Add LEGO instruction PDFs to the local Brickplay build library, pair or upgrade them with ordered LDraw MPD or LDR models for brick-by-brick 3D playback, troubleshoot page and step mismatches, and verify the offline player. Use for importing another set into the existing LEGO viewer, including requests to add a manual like the Defender. For general PDF editing or unrelated 3D work, use other tools.
+description: Import LEGO manuals into Brickplay as interactive brick-by-brick 3D builds. Combine booklets, find or reconstruct an ordered LDraw model from a completed model or the diagrams, repair placements and step order, and verify offline playback. Use for new builds like the Death Star, Jeep or Defender, upgrades to existing guides, and explicit diagram-only imports.
 ---
 
 # Import a build into Brickplay
@@ -12,7 +12,8 @@ Use the existing Brickplay project. Prefer the user's specified checkout, then t
 - Read `public/library.json` and check `public/sets/`. Use the set number as a stable ID when available, otherwise a short slug with letters, digits, hyphens or underscores. The built-in Defender reserves `10317`. Preserve other entries and existing editions. Reuse an identical import. Use `--replace` only for an intended update of the same set, such as upgrading a diagram guide. Use a distinct ID for a separate edition.
 - Use the project's `.venv/bin/python` and Node dependencies. If missing, create the environment with `uv venv .venv`, install `uv pip install --python .venv/bin/python -r requirements.txt` and run `npm ci` as needed. Fit checks use a C++17 compiler. Playback checks use Chrome and the project's Playwright.
 - Inspect the cover and actual instruction pages. Use inclusive **one-based PDF page positions**. Respect a requested range. Otherwise identify the first build and last assembly pages, including intervening inspection pages. Check for numbering offsets, repeated builds, unreadable text, alternate routes and inventory pages. Page 12 belongs to the Defender example.
-- Use [scan.py](scripts/scan.py) for typography and candidate steps. Set `pdf` to the absolute PDF path. Use a separate scratch directory per import.
+- Group booklets by set and edition. Check printed book numbers, bag transitions and consecutive assemblies. Combine volumes of the same build in order under one ID. Look for missing volumes in the supplied folder and, when online sources are allowed, the official LEGO instruction library. Confirm matches by cover and adjoining steps. Keep separate sets and alternate editions distinct.
+- Use [scan.py](scripts/scan.py) per booklet for typography and candidate steps. Set `pdf` to the absolute PDF path. Use a separate scratch directory per import and distinct scan filenames per book.
 
 ```sh
 skill="${CODEX_HOME:-$HOME/.codex}/skills/brickplay-import"
@@ -25,7 +26,14 @@ Read the reported font sizes and per-page pairs of step label and total quantity
 
 ## Choose the source and import
 
-Look for a supplied model, a sibling MPD or LDR with the PDF's stem, and `data/<id>.mpd` or `.ldr`. Check the set, variant, first and last assemblies, and step order. Prefer the matching ordered source. A PDF alone supplies diagrams. If 3D was requested and a matching model is missing, pursue available sources or author the ordered model within scope. Identify any remaining gap. A diagram guide can be a useful partial result for an add-to-library request. Respect requests for 3D only and preserve any existing 3D entry.
+Default to brick-by-brick 3D for an import. A request for diagrams only goes directly to the PDF guide. For 3D, check supplied files, siblings of the PDFs and `data/<id>.mpd` or `.ldr`, then search accessible model sources by exact set number and edition when allowed. Verify the variant and compare the first, middle and last assemblies against the books. A finished mesh or a file with arbitrary STEP breaks still needs a sequence.
+
+- **Matching ordered model and one linear manual** — use the standard 3D importer below.
+- **Multiple books, custom sequencing, a partial model or no ordered model** — follow [the reconstruction workflow](references/reconstruction.md). Use [guided.py](scripts/guided.py) to prepare the source pages and compile the reviewed guide. Choose the source per assembly. Keep verified geometry, infer missing order as on the Death Star, and author missing geometry from diagrams as on the Jeep. Mix these methods within one set. Continue through review and verification without asking again which fallback to use.
+- For every scratch-built section, use the [additional review passes](references/reconstruction.md#review-and-revise) at assembly, integration and final playback. Have an independent review agent inspect scratch work when available and authorized. Rebuild, recheck and follow up on corrections. Apply the same process to unreliable regions of existing models.
+- If a real dependency prevents completion, preserve the existing build, report the missing evidence and distinguish any partial work from a playable 3D result. Do not silently downgrade to diagrams.
+
+## Standard single-manual import
 
 Use the project's importer, which produces the catalog entry and per-set files. Set `id`, `title`, `first`, `last` and any applicable model paths from the source. Run one applicable command per set. For a trial, add `--public "$work/stage"` and inspect the generated files there. A trial leaves the main library unchanged. For an installation, omit that flag. Run imports sequentially because they update one catalog.
 
@@ -49,7 +57,7 @@ npm run import -- "$pdf" --id "$id" --title "$title" --first "$first" --last "$l
 ## Verify and deliver
 
 1. Inspect `public/sets/<id>/build.json` for page coverage, order, quantities and any empty moves. For 3D, review `fit-review.json` when generated. Investigate clashes and parts without prior contact against the manual. Pins, open geometry and separate subassemblies can produce false alarms.
-2. Rebuild the offline library once after the intended installs. Run [verify.mjs](scripts/verify.mjs) separately for each imported ID.
+2. Run `npm test` and any new set-specific tests. Rebuild the offline library after the final installs. Run [verify.mjs](scripts/verify.mjs) separately for each imported ID.
 
 ```sh
 npm run offline
@@ -58,4 +66,5 @@ node "$skill/scripts/verify.mjs" "$id"
 
 The check compares the embedded catalog, tests playback and pause offline, decodes every selected diagram and screens 3D pages for blank views. An optional second argument such as `"$work/review"` saves one screenshot per page. For 3D, the screenshots pair the finished page with its source diagram. Check representative pages and flagged placements. If full verification is requested, compare each step and placement, including part identity, color, orientation, coordinates and ordering, to the available evidence. Record ambiguities and correct confirmed errors in the source before regenerating. Passing automated checks alone cannot certify physical fit or exact placement.
 
-3. For a local interactive link, reuse the running Brickplay server or start `npm run dev -- --host 127.0.0.1` and use its reported port. Check `/?set=<id>` selects the intended set. Return the link, the rebuilt `output/Brickplay.html` when relevant, mode, covered pages, verification performed and remaining limitations. The offline file contains the entire library.
+3. For a local link, reuse the running Brickplay server or start `npm run dev -- --host 127.0.0.1`. When the user wants a LAN preview, use `npm run preview -- --host 0.0.0.0` after the build and verify the actual network URL. Check that the catalog and assets load, including JSON responses, and open `/?set=<id>&view=finished` and `/?set=<id>&page=<first>` in a browser. Keep the requested preview running.
+4. Return the link, `output/Brickplay.html` when relevant, coverage and test results. Say whether the model was already ordered, reconstructed with a placement reference, or built from diagrams alone. Describe any unresolved differences and simplified details. The offline file contains the entire library. Complete the additional review rounds for scratch work. For any requested review, address supported findings and retest before delivery. Commit when requested, keeping private scratch inputs and unrelated files out of the commit.
