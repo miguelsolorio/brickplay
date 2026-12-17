@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+dist/
+tmp/
+output/
+__pycache__/
+.DS_Store
+.ruff_cache/
+.env
+.env.*
+!.env.example

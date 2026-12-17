@@ -1,0 +1,1150 @@
+import { highlightStyles } from './highlights'
+import { libraryButton, reader } from './books'
+import { asset, selectBook } from './assets'
+import './style.css'
+import {
+  createElement,
+  BookOpen,
+  CircleHelp,
+  Maximize,
+  Minimize,
+  ChevronDown,
+  ChevronUp,
+  ChevronRight,
+  ChevronLeft,
+  Plus,
+  Minus,
+  Scan,
+  House,
+  Rotate3d,
+  Highlighter,
+  Hand,
+  Mouse,
+  LockKeyhole,
+  X,
+  Expand,
+  LayoutGrid,
+  SkipBack,
+  SkipForward,
+  Play,
+  Square,
+  Library,
+  Pause,
+  RotateCcw,
+  Settings2,
+  Check,
+  Volume2,
+  VolumeX,
+  Box,
+  ArrowLeft,
+  PackageOpen,
+} from 'lucide'
+import { compile } from './timeline'
+import { viewer, thumbnailer } from './viewer'
+
+const icons = {
+  BookOpen,
+  CircleHelp,
+  Maximize,
+  Minimize,
+  ChevronDown,
+  ChevronUp,
+  ChevronRight,
+  ChevronLeft,
+  Plus,
+  Minus,
+  Scan,
+  House,
+  Rotate3d,
+  Highlighter,
+  Hand,
+  Mouse,
+  LockKeyhole,
+  X,
+  Expand,
+  LayoutGrid,
+  SkipBack,
+  SkipForward,
+  Play,
+  Square,
+  Library,
+  Pause,
+  RotateCcw,
+  Settings2,
+  Check,
+  Volume2,
+  VolumeX,
+  Box,
+  ArrowLeft,
+  PackageOpen,
+}
+const icon = (k) =>
+  createElement(icons[k], { class: 'lucide-' + k.toLowerCase(), 'aria-hidden': 'true' }).outerHTML
+const $ = (id) => document.getElementById(id)
+const escapeText = (s) =>
+  String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
+const visible = (id, val) => ($(id).hidden = !val)
+const click = (id, fn) => ($(id).onclick = fn)
+const label = (id, s) => {
+  $(id).title = s
+  $(id).setAttribute('aria-label', s)
+}
+document.querySelectorAll('[data-i]').forEach((i) => (i.outerHTML = icon(i.dataset.i)))
+document.querySelectorAll('button[title]').forEach((b) => b.setAttribute('aria-label', b.title))
+const books = await fetch(asset('/library.json')).then((r) => r.json())
+const book = books.find((x) => x.id === new URLSearchParams(location.search).get('set')) || books[0]
+const { first, last } = book,
+  pageCount = last - first + 1,
+  defender = book.id === '10317',
+  reading = book.mode === 'diagram'
+selectBook(book.id)
+document.body.classList.toggle('reading', reading)
+const heading = document.querySelector('h1')
+heading.textContent = book.title
+if (defender) {
+  heading.classList.add('defender')
+  heading.innerHTML = '<span>Land Rover Classic </span>Defender 90'
+}
+document.title = 'Brickplay · ' + book.title
+document.querySelector('.badge').textContent = book.id
+document.querySelector('#pagebutton em').textContent = '/ ' + last
+$('timeline').min = first
+$('timeline').max = last + 1
+const storeKey = defender ? 'brickplay:10317:v1' : 'brickplay:' + book.id + ':' + book.revision
+let saved = {}
+try {
+  saved = JSON.parse(localStorage.getItem(storeKey) || '{}')
+} catch {}
+let {
+  rate = 1,
+  sound = false,
+  stopAt = 'finish',
+  highlight = true,
+  highlightStyle = 0,
+  whole = false,
+  collapsed = false,
+  manual = false,
+  returnManual = null,
+  version = defender ? 291 : last,
+  overview = !reading,
+  position = 0,
+  guideCamera = null,
+  previewCamera = null,
+} = saved
+if (!Number.isInteger(highlightStyle) || !highlightStyles[highlightStyle]) highlightStyle = 0
+let pageSelected = false,
+  playing = false,
+  timer = 0,
+  view,
+  data,
+  tick,
+  page,
+  previous,
+  previewTick,
+  menuButton,
+  lastFrame = 0,
+  audio,
+  saveTimer
+const variants = !defender
+  ? { [last]: 'Complete model' }
+  : { 291: 'Expedition', 299: 'Bulge hood · A', 306: 'Sleek hood · B' }
+const thumb = thumbnailer()
+const cameraChanged = () => {
+  visible('cameratag', !!view?.state())
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(save, 120)
+}
+function save() {
+  if (!view) return
+  if (overview) previewCamera = view.state()
+  else guideCamera = view.state()
+  try {
+    localStorage.setItem(
+      storeKey,
+      JSON.stringify({
+        rate,
+        sound,
+        stopAt,
+        highlight,
+        highlightStyle,
+        whole,
+        collapsed,
+        manual,
+        returnManual,
+        version,
+        overview,
+        position,
+        bookmark: page && [page.page, position - page.start],
+        guideCamera,
+        previewCamera,
+      }),
+    )
+  } catch {}
+}
+window.addEventListener('pagehide', save)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && playing) setPlaying(false)
+})
+function toast(s) {
+  $('note').textContent = s
+  visible('note', true)
+  clearTimeout(timer)
+  timer = setTimeout(() => visible('note', false), 2000)
+}
+function snapSound() {
+  if (!sound || !audio || rate > 4) return
+  const t = audio.currentTime
+  for (const [delay, freq, gain] of [
+    [0, 1280, 0.045],
+    [0.022, 810, 0.06],
+  ]) {
+    const o = audio.createOscillator(),
+      g = audio.createGain()
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(freq, t + delay)
+    o.frequency.exponentialRampToValueAtTime(freq * 0.48, t + delay + 0.032)
+    g.gain.setValueAtTime(gain, t + delay)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.048)
+    o.connect(g).connect(audio.destination)
+    o.start(t + delay)
+    o.stop(t + delay + 0.05)
+  }
+}
+function enableAudio() {
+  if (sound && window.AudioContext) {
+    audio ??= new AudioContext()
+    audio.resume()
+  }
+}
+function isEnd(t) {
+  return Object.hasOwn(variants, t.pg.page) && t.index === t.pg.end - 1
+}
+function playerUI() {
+  if ($('play').dataset.playing !== String(playing)) {
+    $('play').dataset.playing = String(playing)
+    $('play').innerHTML = icon(playing ? 'Pause' : 'Play')
+  }
+  $('stop').disabled = !playing && position <= 0.001
+  label(
+    'play',
+    playing
+      ? 'Pause (Space)'
+      : position === 0
+        ? 'Play from page ' + first + ' (Space)'
+        : pageSelected
+          ? 'Play page ' + page.page + ' (Space)'
+          : isEnd(tick) && position === page.end
+            ? 'Replay build (Space)'
+            : 'Play (Space)',
+  )
+  $('rate').textContent = rate + '×'
+  if ($('sound').dataset.sound !== String(sound)) {
+    $('sound').dataset.sound = String(sound)
+    $('sound').innerHTML = icon(sound ? 'Volume2' : 'VolumeX')
+  }
+  label('sound', sound ? 'Mute brick sounds' : 'Enable brick sounds')
+  $('manual').classList.toggle('active', manual)
+  $('prev').disabled = page.page === first
+  $('next').disabled = page.page === last
+  $('rew').disabled = position <= 0.001
+  $('fwd').disabled = position >= data.ticks.length
+}
+function setPlaying(value) {
+  playing = value
+  lastFrame = 0
+  if (playing) {
+    enableAudio()
+    if (rate >= 8 && !manual && !reading) tray()
+  } else if (!overview && !manual) tray()
+  playerUI()
+  save()
+}
+function changeMode(next) {
+  if (overview === next) return
+  save()
+  if (!next && !position && previewCamera && !guideCamera) guideCamera = previewCamera
+  if (!next && returnManual !== null) {
+    manual = returnManual
+    returnManual = null
+  }
+  overview = next
+  view.restore(overview ? previewCamera : guideCamera)
+  previous = null
+  cameraChanged()
+}
+// The opening view is independent of the saved page, finish and guide camera.
+const openingVersion = defender ? 291 : last
+let finishAfterInspection = false
+function finishedModel() {
+  if (reading) return
+  if (inspection) {
+    finishAfterInspection = true
+    inspection.close()
+    return
+  }
+  hideMenu()
+  if (!overview) returnManual = manual
+  manual = false
+  preview(openingVersion, true)
+}
+function viewButton() {
+  if (reading) return
+  const showModel = !overview || !!inspection
+  const text = showModel ? 'Finished model' : position > 0 ? 'Back to build' : 'Start build'
+  if ($('back').dataset.action === text) return
+  $('back').dataset.action = text
+  $('back').innerHTML = icon(showModel ? 'Box' : position > 0 ? 'ArrowLeft' : 'Play') + text
+  $('back').title = text + ' (V)'
+  visible('back', true)
+}
+function preview(v, resetCamera = false) {
+  setPlaying(false)
+  changeMode(true)
+  if (resetCamera || version !== v) {
+    previewCamera = null
+    view.restore(null)
+    cameraChanged()
+  }
+  version = v
+  previous = null
+  refresh()
+  save()
+}
+function stepTitle(t) {
+  if (!defender && !t.event.n) return t.pg.title
+  if (t.event.n) return 'Step ' + t.event.n
+  return t.pg.page >= 240
+    ? 'Choose a version'
+    : t.pg.page === 20
+      ? t.event === t.pg.events[0]
+        ? 'Pickaxe'
+        : 'Shovel'
+      : t.pg.page === 21
+        ? t.event === t.pg.events[0]
+          ? 'Hammer'
+          : 'Axe'
+        : 'Sand plates'
+}
+function diagram() {
+  $('workspace').classList.toggle('with-manual', manual)
+  visible('guide', manual)
+  if (!manual) return
+  $('diagram').src = asset('/pages/' + page.page + '.webp')
+  $('guide').querySelector('.caption').textContent = 'Page ' + page.page + '  ·  ' + page.title
+}
+function tray() {
+  const event = tick.event
+  if (playing && rate >= 8 && ![240, 241].includes(page.page)) {
+    $('partstoggle').textContent = 'Pause to inspect parts'
+    $('partstoggle').disabled = true
+    visible('tray', false)
+    return
+  }
+  if (defender && [240, 241].includes(page.page)) {
+    $('partstoggle').disabled = true
+    $('partstoggle').textContent = 'Choose your finish'
+    $('tray').innerHTML = ''
+    for (const [n, label] of [
+      [242, 'Expedition'],
+      [292, 'Bulge A'],
+      [300, 'Sleek B'],
+    ]) {
+      const b = document.createElement('button')
+      b.className = 'finish'
+      b.textContent = label
+      b.onclick = () => go(n, true)
+      $('tray').append(b)
+    }
+    visible('tray', true)
+    return
+  }
+  const parts = new Map()
+  for (const frame of data.ticks.slice(event.start, event.end)) {
+    const [part] = frame.pieces
+    if (!part || event.batch) continue
+    const key = frame.pieces.map((piece) => piece.h.key).join('+')
+    if (!parts.has(key)) {
+      const display =
+        frame.pieces.length === 1
+          ? part
+          : {
+              ...part,
+              members: frame.pieces,
+              id: frame.pieces.map((piece) => piece.id).join(' + '),
+              name:
+                event.n === 418
+                  ? 'Reused support'
+                  : event.n === 109
+                    ? 'Universal joint'
+                    : 'Hinge plate',
+            }
+      parts.set(key, { part: display, count: 0 })
+    }
+    parts.get(key).count++
+  }
+  const action = event.label || event.action || (event.join ? 'Attach assembly' : '')
+  const total = event.end - event.start
+  const title = action || 'Parts for ' + stepTitle(tick).toLowerCase() + ' · ' + total
+  $('partstoggle').innerHTML =
+    title + (parts.size && !event.batch ? icon(collapsed ? 'ChevronUp' : 'ChevronDown') : '')
+  $('partstoggle').disabled = !parts.size || !!event.batch
+  $('tray').replaceChildren()
+  visible('tray', !collapsed && !!parts.size && !event.batch)
+  if (!collapsed && !event.batch)
+    for (const { part, count } of parts.values()) {
+      const b = document.createElement('button')
+      b.title = part.paint + ' · ' + part.name
+      b.setAttribute('aria-label', count + ' × ' + b.title)
+      b.innerHTML = '<img alt="" src="' + thumb(part) + '"><small>' + count + '×</small>'
+      if (tick.pieces[0]?.h === part.h) b.className = 'selected'
+      b.onclick = () => {
+        setPlaying(false)
+        modal(
+          'Part details',
+          'small',
+          '<div style="text-align:center"><img style="width:180px" src="' +
+            thumb(part) +
+            '"><h3>' +
+            escapeText(part.name) +
+            '</h3><p>' +
+            escapeText(part.paint) +
+            ' · ' +
+            count +
+            '× in this step</p><p>Part ' +
+            part.id.replace(/@|\.dat/g, '') +
+            '</p><button class="primary" id="locate">Show placement</button></div>',
+        )
+        click('locate', () => {
+          $('modal').close()
+          seek(part.tick + 1)
+          view.focus()
+        })
+      }
+      $('tray').append(b)
+    }
+  const active = $('tray').querySelector('.selected')
+  if (active) $('tray').scrollLeft = Math.max(0, active.offsetLeft - $('tray').clientWidth / 2 + 35)
+}
+function refresh() {
+  const i = clamp(Math.ceil(position) - 1, 0, data.ticks.length - 1)
+  tick = data.ticks[i]
+  page = tick.pg
+  const n = page.page,
+    off = position - page.start,
+    len = page.end - page.start
+  const progress = clamp(n + off / len, first, last + 1)
+  $('timeline').value = progress
+  $('timeline').setAttribute('aria-valuetext', 'Page ' + n + ' · ' + stepTitle(tick))
+  $('fill').style.width = ((progress - first) * 100) / pageCount + '%'
+  $('local').max = len
+  $('local').value = off
+  $('local').style.setProperty('--pc', (off / len) * 100 + '%')
+  if (previous !== tick) {
+    const changedPage = previous?.pg !== page
+    previous = tick
+    previewTick = data.ticks[data.page(version).end - 1]
+    $('page').textContent = n
+    $('pagetitle').textContent = page.title
+    $('status').textContent = overview
+      ? 'Model preview'
+      : !defender
+        ? 'Build guide'
+        : page.bag
+          ? 'Bag ' + page.bag + ' of 15'
+          : 'Build options'
+    $('name').textContent = overview ? variants[version] : page.title
+    $('meta').innerHTML = overview
+      ? defender
+        ? '2,335 pieces <b>·</b> 15 bags'
+        : pageCount + ' pages · ' + data.bricks.length + ' parts'
+      : page.pieces
+        ? page.pieces + ' ' + (page.pieces === 1 ? 'piece' : 'pieces') + ' on this page'
+        : tick.event.action || 'Attach assembly'
+    viewButton()
+    visible('fine', !overview)
+    visible('parts', !overview && !manual)
+    visible('hints', overview && !manual)
+    visible('focus', !overview)
+    $('step').textContent = stepTitle(tick)
+    $('brick').textContent = 'Move ' + (i - page.start + 1) + ' / ' + len
+    if (!overview && !manual) tray()
+    if (changedPage) diagram()
+    playerUI()
+  }
+  view.draw(overview ? previewTick : tick, overview ? 1 : position - i, overview)
+}
+function seek(pos, run = false) {
+  pageSelected = false
+  changeMode(false)
+  position = clamp(pos, 0, data.ticks.length)
+  refresh()
+  setPlaying(run)
+}
+function go(p, run = false) {
+  const pg = data.page(clamp(p, first, last))
+  seek(run ? pg.start + 0.001 : pg.end, run)
+  pageSelected = !run
+  playerUI()
+}
+function play() {
+  if (playing) {
+    setPlaying(false)
+    return
+  }
+  if (pageSelected) {
+    go(page.page, true)
+    return
+  }
+  if (isEnd(tick) && position >= page.end)
+    seek(
+      data.page(!defender ? first : page.page === 291 ? 12 : page.page === 299 ? 292 : 300).start +
+        0.001,
+      true,
+    )
+  else if (overview && position === 0) seek(0.001, true)
+  else seek(position, true)
+}
+function advance(delta) {
+  if (delta > 0) seek(Math.min(data.ticks.length, Math.floor(position + 0.00001) + 1))
+  else seek(Math.ceil(position) - 1)
+}
+function animate(time) {
+  if (playing) {
+    const dt = lastFrame ? Math.min(0.25, (time - lastFrame) / 1000) : 0
+    // Account for the time spent in each move, including dropped frames.
+    let remaining = dt * rate
+    while (remaining > 0 && playing) {
+      const old = data.ticks[Math.floor(position)]
+      if (!old) {
+        setPlaying(false)
+        break
+      }
+      const duration = reading
+        ? 4
+        : old.event.action === 'Compare versions'
+          ? 4
+          : old.event.action
+            ? 1.65
+            : old.join || old.event.batch
+              ? 1.26
+              : 0.82
+      const next = Math.min(old.index + 1, position + remaining / duration)
+      if (position < old.index + 0.82 && next >= old.index + 0.82) snapSound()
+      remaining = next === old.index + 1 ? remaining - (next - position) * duration : 0
+      position = next
+      if (
+        next === old.index + 1 &&
+        (isEnd(old) ||
+          (stopAt === 'step' && next === old.event.end) ||
+          (stopAt === 'page' && next === old.pg.end))
+      ) {
+        setPlaying(false)
+        if (isEnd(old)) toast('Build complete · ' + variants[old.pg.page])
+      }
+    }
+    if (playing) lastFrame = time
+    refresh()
+    if (!playing) save()
+  } else view.draw(overview ? previewTick : tick, overview ? 1 : position - tick.index, overview)
+  requestAnimationFrame(animate)
+}
+function modal(title, kind, html) {
+  hideMenu()
+  setPlaying(false)
+  $('modal').className = kind
+  $('modalhead').querySelector('h2').textContent = title
+  $('content').innerHTML = html
+  $('modal').showModal()
+  $('content').scrollTop = 0
+}
+function browse() {
+  modal(
+    'Build pages',
+    '',
+    '<div class="tools"><label for="jump">Go to page</label><input id="jump" type="number" min="' +
+      first +
+      '" max="' +
+      last +
+      '" value="' +
+      page.page +
+      '"><button id="submit" class="primary">Go</button><div class="grow"></div><select aria-label="Filter pages" id="bag"><option value="0">All pages</option>' +
+      Array.from(
+        { length: 15 },
+        (_, i) => '<option value="' + (i + 1) + '">Bag ' + (i + 1) + '</option>',
+      ).join('') +
+      '<option value="16">Versions</option></select></div><div id="grid"></div>',
+  )
+  const choose = (p) => {
+    $('modal').close()
+    go(p)
+  }
+  const grid = $('grid')
+  function render() {
+    const bag = +$('bag').value
+    grid.replaceChildren()
+    for (const pg of data.pages) {
+      if (bag && (bag === 16 ? pg.page < 240 : pg.bag !== bag)) continue
+      const b = document.createElement('button')
+      b.innerHTML =
+        '<img loading="lazy" alt="" src="' +
+        asset('/thumb/' + pg.page + '.webp') +
+        '"><b>Page ' +
+        pg.page +
+        '</b><small>' +
+        pg.title +
+        '</small>'
+      b.onclick = () => choose(pg.page)
+      if (pg === page) b.className = 'selected'
+      grid.append(b)
+    }
+    grid.scrollTop = 0
+    grid.querySelector('.selected')?.scrollIntoView({ block: 'center' })
+  }
+  $('bag').hidden = !defender
+  $('bag').onchange = render
+  click('submit', () => {
+    if ($('jump').reportValidity()) choose(Math.round(+$('jump').value))
+  })
+  $('jump').required = true
+  $('jump').onkeydown = (e) => {
+    if (e.key === 'Enter') $('submit').click()
+  }
+  render()
+  $('jump').focus()
+  $('jump').select()
+}
+function hideMenu() {
+  visible('menu', false)
+  menuButton = null
+}
+function menu(btn, title, rows, up = true) {
+  if (menuButton === btn) {
+    hideMenu()
+    return
+  }
+  menuButton = btn
+  const el = $('menu')
+  el.innerHTML = '<div class="label">' + title + '</div>'
+  for (const row of rows) {
+    if (!row) {
+      el.append(document.createElement('hr'))
+      continue
+    }
+    const [text, selected, handler] = row,
+      b = document.createElement('button')
+    b.innerHTML = text + (selected ? icon('Check') : '')
+    b.classList.toggle('active', !!selected)
+    b.onclick = () => {
+      hideMenu()
+      handler()
+      playerUI()
+      save()
+    }
+    el.append(b)
+  }
+  visible('menu', true)
+  const r = btn.getBoundingClientRect()
+  el.style.left = clamp(r.left, 9, window.innerWidth - el.offsetWidth - 10) + 'px'
+  el.style.top =
+    clamp(up ? r.top - el.offsetHeight - 8 : r.bottom + 6, 8, innerHeight - el.offsetHeight - 8) +
+    'px'
+}
+function compareHighlights() {
+  if (reading || inspection) return
+  modal(
+    'Highlight style',
+    'highlights',
+    '<div id="highlightCaption"></div><div id="highlightGrid"></div>',
+  )
+  const { images, example, parts } = view.highlightSamples()
+  const part = parts[0]
+  const description = parts.length === 1 ? part.name : parts.length + ' pieces'
+  $('highlightCaption').textContent =
+    (example ? 'Example' : 'Current move') + ' · ' + description + ' · Page ' + part.p
+  function choose(index) {
+    highlight = index !== null
+    if (highlight) highlightStyle = index
+    view.highlight(highlight, highlightStyle)
+    save()
+    $('modal').close()
+    toast(highlight ? highlightStyles[highlightStyle][0] + ' selected' : 'Highlights off')
+  }
+  const grid = $('highlightGrid')
+  const options = [...highlightStyles, ['No highlight', 'Turn off highlighting during playback']]
+  for (const [i, [title, detail]] of options.entries()) {
+    const btn = document.createElement('button')
+    const off = i === highlightStyles.length
+    if (off) btn.id = 'disableHighlight'
+    const selected = off ? !highlight : highlight && highlightStyle === i
+    btn.setAttribute('aria-pressed', String(selected))
+    btn.title = detail
+    btn.innerHTML =
+      '<strong>' +
+      (off ? '' : '<small>' + String(i + 1).padStart(2, '0') + '</small>') +
+      title +
+      (selected ? icon('Check') : '') +
+      '</strong>'
+    const image = images[i]
+    image.setAttribute('aria-hidden', 'true')
+    btn.prepend(image)
+    btn.onclick = () => choose(off ? null : i)
+    grid.append(btn)
+  }
+}
+function settings() {
+  if (reading)
+    return menu($('settings'), 'Diagrams', [
+      ['Start over', false, () => go(first)],
+      ['Build library', false, () => $('library').click()],
+    ])
+  menu($('settings'), 'Pause after', [
+    ...[
+      ['step', 'Each step'],
+      ['page', 'Each page'],
+      ['finish', 'Completed model'],
+    ].map(([val, title]) => [title, val === stopAt, () => (stopAt = val)]),
+    null,
+    ['Highlight style · ' + highlightStyles[highlightStyle][0], false, compareHighlights],
+    ['Highlight new bricks', highlight, () => view.highlight((highlight = !highlight))],
+    ['Show full assembly', whole, () => view.whole((whole = !whole))],
+    null,
+    [
+      'Restart on page ' + first,
+      false,
+      () => {
+        seek(0.001)
+        view.reset()
+      },
+    ],
+    ['Help & shortcuts', false, help],
+  ])
+}
+function help() {
+  if (!defender)
+    return modal(
+      'Using Brickplay',
+      'small',
+      '<p>Use G to browse pages, Space to play or pause and Esc to pause. Drag to move the view and scroll to zoom.</p><p>' +
+        (reading
+          ? 'This guide contains diagrams only. Play advances four seconds per page at normal speed.'
+          : 'The 3D order comes from the imported model. Compare each step with the original diagram using M. Right-drag to pan.') +
+        '</p>',
+    )
+  modal(
+    'Using Brickplay',
+    'small',
+    '<p>Play starts on page 12. Use the long timeline to jump between pages. The short one scrubs through the moves on this page.</p><p>Click a brick to inspect the parts around it. Adjust the separation or isolate a part. Esc returns to the paused build.</p><p>Drag to orbit, right-drag to pan, and scroll to zoom. On touchscreens, use two fingers to pan and pinch. Your view stays put until you choose Home.</p>' +
+      [
+        ['Play or pause', 'Space'],
+        ['Pause immediately', 'Esc'],
+        ['Previous or next brick', '←  →'],
+        ['Previous or next page', 'Shift + ←  →'],
+        ['Replay page', 'P'],
+        ['Finished model / build', 'V'],
+        ['Browse pages', 'G'],
+        ['Original diagram', 'M'],
+        ['Compare highlight styles', 'H'],
+        ['Focus on placement', 'C'],
+        ['Reset view', 'R'],
+        ['Full screen', 'F'],
+      ]
+        .map(([a, b]) => '<div class="option">' + a + '<kbd>' + b + '</kbd></div>')
+        .join('') +
+      '<p>At pages 240–241, pick a finish. Playback stops at the end of that version. Use the diagram for sticker positions, build orientation and flexible pieces. The optional hoods and engine wire are reconstructed.</p><p>Model by Florent Faramond (Makou), adapted for this viewer. <a href="' +
+      asset('/credits.txt') +
+      '" target="_blank">LDraw credits and licenses</a>. Unofficial viewer for your own manual.</p><button id="inventory" class="pill">View parts inventory</button>',
+  )
+  click('inventory', () => manualPage(307))
+}
+function manualPage(p) {
+  modal(
+    'Manual · Page ' + p,
+    'big',
+    '<img id="large" alt="Manual page ' + p + '" src="' + asset('/pages/' + p + '.webp') + '">',
+  )
+  click('large', () => $('large').classList.toggle('large'))
+  const head = $('modalhead').querySelector('h2')
+  for (const d of [-1, 1]) {
+    const b = document.createElement('button')
+    b.innerHTML = icon(d > 0 ? 'ChevronRight' : 'ChevronLeft')
+    b.title = d > 0 ? 'Next diagram' : 'Previous diagram'
+    b.disabled = p + d < first || p + d > book.end
+    b.onclick = () => {
+      if (p + d <= last) go(p + d)
+      manualPage(p + d)
+    }
+    head.append(b)
+  }
+}
+function showCamera() {
+  const cube = $('cube')
+  view.controls.object.updateMatrixWorld()
+  const matrix = view.controls.object.matrixWorldInverse.clone()
+  matrix.setPosition(0, 0, 0)
+  const arr = matrix.elements.map((x, i) => (i === 1 || i === 4 || i === 6 || i === 9 ? -x : x))
+  cube.style.transform = 'matrix3d(' + arr.join(',') + ')'
+}
+function cubeUI() {
+  const faces = [
+    ['Front', 'Y', 0, 0, 0, 1],
+    ['Right', 'Y', 90, 1, 0, 0],
+    ['Back', 'Y', 180, 0, 0, -1],
+    ['Left', 'Y', -90, -1, 0, 0],
+    ['Top', 'X', 90, 0, 1, 0.0001],
+    ['Base', 'X', -90, 0, -1, 0.0001],
+  ]
+  for (const [name, axis, angle, x, y, z] of faces) {
+    const b = document.createElement('button')
+    b.className = 'face'
+    b.textContent = name
+    b.title = name + ' view'
+    b.style.transform = 'rotate' + axis + '(' + angle + 'deg) translateZ(30px)'
+    b.onclick = () => {
+      const { object: camera, target } = view.controls
+      const dist = camera.position.distanceTo(target)
+      camera.position.set(x, y, z).multiplyScalar(dist).add(target)
+      view.controls.update()
+      view.controls.dispatchEvent({ type: 'start' })
+    }
+    $('cube').append(b)
+  }
+  view.controls.addEventListener('change', showCamera)
+  showCamera()
+}
+let inspection
+function initInspection() {
+  const spread = $('spread')
+  const showSpread = (n) => {
+    spread.value = n
+    spread.style.setProperty('--spread', spread.value + '%')
+    spread.setAttribute('aria-valuetext', spread.value + '% exploded')
+  }
+  function describe({ part, count, index, solo, spread }) {
+    $('inspectName').textContent = part.name
+    $('inspectDetail').textContent = [part.paint, 'Part ' + part.id.replace(/@|\.dat/g, '')]
+      .filter(Boolean)
+      .join(' · ')
+    $('inspectStep').textContent = 'Page ' + part.p + (part.n ? ' · Step ' + part.n : '')
+    $('inspectCount').textContent = 'Part ' + (index + 1) + ' of ' + count
+    $('solo').textContent = solo ? 'Show group' : 'Isolate part'
+    $('solo').setAttribute('aria-pressed', String(solo))
+    visible('spreadControls', !solo && count > 1)
+    visible('solo', count > 1)
+    $('inspectPrev').disabled = $('inspectNext').disabled = count < 2
+    showSpread(spread * 100)
+  }
+  view.onPick((part) => {
+    if (inspection) return
+    hideMenu()
+    setPlaying(false)
+    const prevFocus = document.activeElement
+    $('workspace').classList.remove('with-manual')
+    document.body.classList.add('inspecting')
+    $('player').inert = true
+    visible('inspectInfo', true)
+    visible('inspector', true)
+    inspection = view.inspect(part, describe, () => {
+      inspection = null
+      document.body.classList.remove('inspecting')
+      $('workspace').classList.toggle('with-manual', manual)
+      $('player').inert = false
+      visible('inspectInfo', false)
+      visible('inspector', false)
+      prevFocus?.focus({ preventScroll: true })
+      cameraChanged()
+      viewButton()
+      if (finishAfterInspection) {
+        finishAfterInspection = false
+        // Let the renderer finish restoring the original instances first.
+        queueMicrotask(finishedModel)
+      }
+    })
+    viewButton()
+    $('leaveInspect').focus({ preventScroll: true })
+  })
+  click('inspectPrev', () => inspection?.shift(-1))
+  click('inspectNext', () => inspection?.shift(1))
+  click('solo', () => inspection?.toggle())
+  click('leaveInspect', () => inspection?.close())
+  const separate = (n) => {
+    showSpread(n)
+    inspection?.changeSpread(+spread.value / 100)
+  }
+  click('assemble', () => separate(0))
+  click('explode', () => separate(100))
+  spread.oninput = () => separate(spread.value)
+}
+function initUI() {
+  // Pause on press, even if a frame renders between pointer down and up.
+  let pausedOnPress = false
+  $('play').onpointerdown = (e) => {
+    if (e.button !== 0) return
+    pausedOnPress = playing
+    if (playing) {
+      $('play').setPointerCapture(e.pointerId)
+      setPlaying(false)
+    }
+  }
+  click('play', (e) => {
+    if (!e.detail || !pausedOnPress) play()
+    pausedOnPress = false
+  })
+  click('stop', () => seek(0))
+  click('rew', () => advance(-1))
+  click('fwd', () => advance(1))
+  click('prev', () => go(page.page - 1, playing))
+  click('next', () => go(page.page + 1, playing))
+  click('pages', browse)
+  click('pagebutton', browse)
+  if (reading) label('home', 'Build library')
+  click('home', () => (reading ? $('library').click() : finishedModel()))
+  click('back', () => {
+    if (!overview || inspection) return finishedModel()
+    if (!position) return play()
+    changeMode(false)
+    refresh()
+    save()
+  })
+  click('chapter', () =>
+    menu(
+      $('chapter'),
+      overview ? 'Preview model' : 'Build guide',
+      [
+        ...(overview
+          ? Object.entries(variants).map(([p, name]) => [name, version === +p, () => preview(+p)])
+          : [['All pages', false, browse]]),
+        null,
+        [
+          overview ? (position > 0 ? 'Resume build' : 'Start on page ' + first) : 'Play this page',
+          false,
+          () => (overview ? play() : go(page.page, true)),
+        ],
+        ...(defender
+          ? [
+              ['Expedition · 242', false, () => go(242)],
+              ['Bulge hood · 292', false, () => go(292)],
+              ['Sleek hood · 300', false, () => go(300)],
+            ]
+          : []),
+      ],
+      false,
+    ),
+  )
+  click('partstoggle', () => {
+    collapsed = !collapsed
+    tray()
+    save()
+  })
+  click('replay', () => go(page.page, true))
+  click('speed', () =>
+    menu(
+      $('speed'),
+      'Playback speed',
+      [0.25, 0.5, 0.75, 1, 1.5, 2, 4, 8, 10, 15, 20].map((x) => [
+        x + '×',
+        x === rate,
+        () => {
+          rate = x
+          if (!overview && !manual) tray()
+        },
+      ]),
+    ),
+  )
+  click('sound', () => {
+    sound = !sound
+    enableAudio()
+    snapSound()
+    playerUI()
+    save()
+  })
+  click('settings', settings)
+  click('highlights', compareHighlights)
+  click('help', help)
+  click('manual', () => {
+    if (reading) return
+    manual = !manual
+    if (overview) returnManual = null
+    previous = null
+    refresh()
+    save()
+  })
+  click('guideClose', () => $('manual').click())
+  click('diagram', () => manualPage(page.page))
+  click('expand', () => manualPage(page.page))
+  click('zoomIn', () => view.zoom(0.82))
+  click('zoomOut', () => view.zoom(1 / 0.82))
+  click('focus', () => view.focus())
+  click('reset', () => view.reset())
+  click('follow', () => view.reset())
+  click('fullscreen', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      toast('Full screen is unavailable in this browser')
+    }
+  })
+  document.onfullscreenchange = () => {
+    $('fullscreen').innerHTML = icon(document.fullscreenElement ? 'Minimize' : 'Maximize')
+  }
+  click('close', () => $('modal').close())
+  $('modal').onclick = (e) => {
+    if (e.target === $('modal')) $('modal').close()
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (!$('menu').contains(e.target) && !menuButton?.contains(e.target)) hideMenu()
+  })
+  window.addEventListener('resize', hideMenu)
+  let bag
+  for (const pg of data.pages) {
+    if (pg.bag !== bag || [242, 292, 300].includes(pg.page)) {
+      if (bag)
+        $('marks').innerHTML +=
+          '<b style="left:' + ((pg.page - first) / pageCount) * 100 + '%"></b>'
+      bag = pg.bag
+    }
+  }
+  function locate(x) {
+    const p = data.page(clamp(Math.floor(x), first, last))
+    return p.start + Math.max(0.001, (x - p.page) * (p.end - p.start))
+  }
+  $('timeline').oninput = (e) => seek(locate(+e.target.value))
+  $('timeline').onpointermove = (e) => {
+    if (e.pointerType === 'touch') return
+    const rect = $('rail').getBoundingClientRect()
+    const x = clamp(e.clientX - rect.left, 0, rect.width)
+    const p = data.page(Math.min(last, first + Math.floor((x / rect.width) * pageCount)))
+    if ($('hover').dataset.page != p.page) {
+      $('hover').dataset.page = p.page
+      $('hover').innerHTML =
+        '<img alt="" src="' +
+        asset('/thumb/' + p.page + '.webp') +
+        '"><b>Page ' +
+        p.page +
+        '</b> · ' +
+        p.title
+    }
+    $('hover').style.left = clamp(x - 85, 0, rect.width - 170) + 'px'
+    visible('hover', true)
+  }
+  $('timeline').onpointerleave = () => visible('hover', false)
+  $('local').oninput = (e) => seek(page.start + Math.max(0.001, +e.target.value))
+  document.addEventListener('keydown', (e) => {
+    if ($('modal').open || e.altKey || e.metaKey || e.ctrlKey) return
+    if (!reading && e.key.toLowerCase() === 'v') {
+      e.preventDefault()
+      if (!e.repeat) $('back').click()
+      return
+    }
+    if (inspection) {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        inspection.close()
+      }
+      if (e.target !== $('spread') && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault()
+        inspection.shift(e.key === 'ArrowLeft' ? -1 : 1)
+      }
+      if (e.key.toLowerCase() === 'r') view.reset()
+      if (e.key.toLowerCase() === 'f') $('fullscreen').click()
+      if (e.key === '+' || e.key === '=') $('zoomIn').click()
+      if (e.key === '-') $('zoomOut').click()
+      return
+    }
+    if (e.key === 'Escape') {
+      if (playing) setPlaying(false)
+      hideMenu()
+      return
+    }
+    if (e.key === ' ' && e.repeat) {
+      e.preventDefault()
+      return
+    }
+    if (
+      !playing &&
+      e.key === ' ' &&
+      e.target.matches('button:focus-visible') &&
+      !['play', 'stop'].includes(e.target.id)
+    )
+      return
+    const id = {
+      ' ': 'play',
+      ArrowLeft: e.shiftKey ? 'prev' : 'rew',
+      ArrowRight: e.shiftKey ? 'next' : 'fwd',
+      r: 'reset',
+      g: 'pages',
+      h: 'highlights',
+      p: 'replay',
+      c: 'focus',
+      m: 'manual',
+      f: 'fullscreen',
+      '+': 'zoomIn',
+      '=': 'zoomIn',
+      '-': 'zoomOut',
+    }[e.key.toLowerCase().startsWith('arrow') ? e.key : e.key.toLowerCase()]
+    if (id) {
+      e.preventDefault()
+      if (!$(id).hidden) $(id).click()
+    }
+  })
+  if (!reading) {
+    cubeUI()
+    initInspection()
+  }
+  libraryButton(books, book, modal)
+}
+async function start() {
+  data = compile(await fetch(asset('/build.json')).then((r) => r.json()))
+  view = reading ? reader($('stage'), cameraChanged) : await viewer($('stage'), data, cameraChanged)
+  if (saved.bookmark && data.page(saved.bookmark[0])) {
+    const pg = data.page(saved.bookmark[0])
+    position = pg.start + clamp(saved.bookmark[1], 0, pg.end - pg.start)
+  }
+  if (!Number.isFinite(position) || position > data.ticks.length) position = 0
+  const params = new URLSearchParams(location.search)
+  const query = +params.get('page')
+  if (!reading && params.get('view') === 'finished') {
+    if (!overview) returnManual = manual
+    manual = false
+    overview = true
+    version = openingVersion
+    previewCamera = null
+    // Consume the shortcut once so a later refresh follows the saved bookmark.
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href)
+      url.searchParams.delete('view')
+      url.searchParams.delete('page')
+      history.replaceState(history.state, '', url)
+    }
+  } else if (query >= first && query <= last) {
+    position = data.page(Math.floor(query)).end
+    overview = false
+    manual = returnManual ?? manual
+    returnManual = null
+    guideCamera = null
+  }
+  view.restore(overview ? previewCamera : guideCamera)
+  view.highlight(highlight, highlightStyle)
+  view.whole(whole)
+  cameraChanged()
+  initUI()
+  refresh()
+  visible('loading', false)
+  if (!reading && params.get('highlights') === '1') {
+    compareHighlights()
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href)
+      url.searchParams.delete('highlights')
+      history.replaceState(history.state, '', url)
+    }
+  }
+  requestAnimationFrame(animate)
+}
+start().catch((e) => {
+  console.error(e)
+  $('loading').innerHTML =
+    '<strong>Unable to load the 3D viewer</strong><span>' +
+    e.message +
+    '</span><button class="primary" onclick="location.reload()">Retry</button>'
+})

@@ -1,0 +1,3107 @@
+[
+ {
+  "page": 1,
+  "bag": null,
+  "section": "Cover",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 2,
+  "bag": null,
+  "section": "Packaging",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 3,
+  "bag": null,
+  "section": "LEGO VIP",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 4,
+  "bag": null,
+  "section": "Introduction",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 5,
+  "bag": null,
+  "section": "Defender history",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 6,
+  "bag": null,
+  "section": "Defender history",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 7,
+  "bag": null,
+  "section": "Defender history",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 8,
+  "bag": null,
+  "section": "Designer notes",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 9,
+  "bag": null,
+  "section": "Designer notes",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 10,
+  "bag": null,
+  "section": "Bag overview",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 11,
+  "bag": null,
+  "section": "Bag overview",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 12,
+  "bag": 1,
+  "section": "High-lift jack",
+  "steps": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 13,
+  "bag": 1,
+  "section": "High-lift jack",
+  "steps": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 14,
+  "bag": 1,
+  "section": "High-lift jack",
+  "steps": [
+   9,
+   10,
+   11
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 15,
+  "bag": 1,
+  "section": "High-lift jack",
+  "steps": [
+   12
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 16,
+  "bag": 1,
+  "section": "Engine",
+  "steps": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "pieces": 16
+ },
+ {
+  "page": 17,
+  "bag": 1,
+  "section": "Engine",
+  "steps": [
+   7,
+   8,
+   9
+  ],
+  "pieces": 27
+ },
+ {
+  "page": 18,
+  "bag": 1,
+  "section": "Engine",
+  "steps": [
+   10,
+   11,
+   12
+  ],
+  "pieces": 23
+ },
+ {
+  "page": 19,
+  "bag": 1,
+  "section": "Engine",
+  "steps": [
+   13,
+   14
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 20,
+  "bag": 1,
+  "section": "Tools",
+  "steps": [],
+  "pieces": 12
+ },
+ {
+  "page": 21,
+  "bag": 1,
+  "section": "Tools",
+  "steps": [],
+  "pieces": 10
+ },
+ {
+  "page": 22,
+  "bag": 1,
+  "section": "Sand plates",
+  "steps": [],
+  "pieces": 12
+ },
+ {
+  "page": 23,
+  "bag": 1,
+  "section": "Jerry cans",
+  "steps": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "pieces": 26
+ },
+ {
+  "page": 24,
+  "bag": 1,
+  "section": "Jerry cans",
+  "steps": [
+   5,
+   6,
+   7
+  ],
+  "pieces": 28
+ },
+ {
+  "page": 25,
+  "bag": 1,
+  "section": "Jerry cans",
+  "steps": [
+   8,
+   9
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 26,
+  "bag": 1,
+  "section": "Toolbox",
+  "steps": [
+   1,
+   2,
+   3
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 27,
+  "bag": 1,
+  "section": "Toolbox",
+  "steps": [
+   4,
+   5,
+   6
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 28,
+  "bag": 1,
+  "section": "Toolbox",
+  "steps": [
+   7
+  ],
+  "pieces": 15
+ },
+ {
+  "page": 29,
+  "bag": 1,
+  "section": "Toolbox",
+  "steps": [
+   8
+  ],
+  "pieces": 13
+ },
+ {
+  "page": 30,
+  "bag": 1,
+  "section": "Toolbox",
+  "steps": [
+   9
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 31,
+  "bag": 1,
+  "section": "Toolbox",
+  "steps": [
+   10
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 32,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   1,
+   2,
+   3
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 33,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   4,
+   5,
+   6
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 34,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   7,
+   8,
+   9
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 35,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   10,
+   11,
+   12
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 36,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   13,
+   14
+  ],
+  "pieces": 15
+ },
+ {
+  "page": 37,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   15,
+   16
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 38,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   17,
+   18
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 39,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   19,
+   20
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 40,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   21
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 41,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [],
+  "pieces": 0,
+  "continuation": 21
+ },
+ {
+  "page": 42,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   22
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 43,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [],
+  "pieces": 0,
+  "continuation": 22
+ },
+ {
+  "page": 44,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   23
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 45,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   24
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 46,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   25
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 47,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   26
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 48,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   27,
+   28,
+   29,
+   30,
+   31
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 49,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   32,
+   33
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 50,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   34,
+   35,
+   36
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 51,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   37
+  ],
+  "pieces": 1
+ },
+ {
+  "page": 52,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   38,
+   39,
+   40,
+   41,
+   42
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 53,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   43,
+   44
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 54,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   45,
+   46,
+   47
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 55,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   48
+  ],
+  "pieces": 1
+ },
+ {
+  "page": 56,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   49
+  ],
+  "pieces": 16
+ },
+ {
+  "page": 57,
+  "bag": 2,
+  "section": "Defender",
+  "steps": [
+   50
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 58,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   51
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 59,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   52
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 60,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   53
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 61,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   54
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 62,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   55
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 63,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   56
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 64,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   57
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 65,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   58,
+   59,
+   60,
+   61
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 66,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   62,
+   63,
+   64
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 67,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   65,
+   66,
+   67
+  ],
+  "pieces": 14
+ },
+ {
+  "page": 68,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   68
+  ],
+  "pieces": 13
+ },
+ {
+  "page": 69,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   69,
+   70
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 70,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   71,
+   72,
+   73
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 71,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   74,
+   75
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 72,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   76
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 73,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   77,
+   78,
+   79,
+   80
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 74,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   81,
+   82,
+   83
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 75,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   84,
+   85,
+   86,
+   87
+  ],
+  "pieces": 14
+ },
+ {
+  "page": 76,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   88,
+   89
+  ],
+  "pieces": 18
+ },
+ {
+  "page": 77,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   90
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 78,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   91,
+   92
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 79,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [],
+  "pieces": 0,
+  "continuation": 92
+ },
+ {
+  "page": 80,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   93
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 81,
+  "bag": 3,
+  "section": "Defender",
+  "steps": [
+   94
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 82,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   95,
+   96,
+   97
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 83,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   98,
+   99,
+   100,
+   101
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 84,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   102,
+   103,
+   104
+  ],
+  "pieces": 15
+ },
+ {
+  "page": 85,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   105,
+   106,
+   107
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 86,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   108,
+   109
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 87,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   110,
+   111,
+   112
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 88,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   113
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 89,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   114
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 90,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   115
+  ],
+  "pieces": 1
+ },
+ {
+  "page": 91,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   116
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 92,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   117
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 93,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   118
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 94,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   119
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 95,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   120
+  ],
+  "pieces": 1
+ },
+ {
+  "page": 96,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   121
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 97,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   122
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 98,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   123
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 99,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   124
+  ],
+  "pieces": 34
+ },
+ {
+  "page": 100,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [],
+  "pieces": 0,
+  "continuation": 124
+ },
+ {
+  "page": 101,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   125
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 102,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   126
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 103,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   127
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 104,
+  "bag": 4,
+  "section": "Defender",
+  "steps": [
+   128
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 105,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   129,
+   130,
+   131,
+   132
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 106,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   133,
+   134,
+   135,
+   136,
+   137,
+   138
+  ],
+  "pieces": 15
+ },
+ {
+  "page": 107,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   139,
+   140
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 108,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   141,
+   142,
+   143,
+   144,
+   145,
+   146
+  ],
+  "pieces": 18
+ },
+ {
+  "page": 109,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   147,
+   148
+  ],
+  "pieces": 3
+ },
+ {
+  "page": 110,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   149,
+   150,
+   151,
+   152
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 111,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   153,
+   154,
+   155,
+   156
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 112,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   157,
+   158,
+   159
+  ],
+  "pieces": 14
+ },
+ {
+  "page": 113,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   160
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 114,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   161,
+   162,
+   163,
+   164,
+   165,
+   166
+  ],
+  "pieces": 18
+ },
+ {
+  "page": 115,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   167,
+   168
+  ],
+  "pieces": 3
+ },
+ {
+  "page": 116,
+  "bag": 5,
+  "section": "Defender",
+  "steps": [
+   169
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 117,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   170
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 118,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   171,
+   172,
+   173
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 119,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   174,
+   175,
+   176
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 120,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   177
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 121,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   178,
+   179,
+   180,
+   181,
+   182
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 122,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   183,
+   184,
+   185
+  ],
+  "pieces": 15
+ },
+ {
+  "page": 123,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   186,
+   187,
+   188,
+   189,
+   190
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 124,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   191,
+   192,
+   193
+  ],
+  "pieces": 15
+ },
+ {
+  "page": 125,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   194
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 126,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   195,
+   196,
+   197,
+   198,
+   199
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 127,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   200,
+   201,
+   202
+  ],
+  "pieces": 15
+ },
+ {
+  "page": 128,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   203,
+   204,
+   205,
+   206
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 129,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   207,
+   208,
+   209
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 130,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   210,
+   211
+  ],
+  "pieces": 3
+ },
+ {
+  "page": 131,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   212,
+   213
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 132,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   214,
+   215,
+   216
+  ],
+  "pieces": 18
+ },
+ {
+  "page": 133,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   217,
+   218
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 134,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   219
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 135,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   220,
+   221,
+   222
+  ],
+  "pieces": 13
+ },
+ {
+  "page": 136,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   223,
+   224,
+   225
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 137,
+  "bag": 6,
+  "section": "Defender",
+  "steps": [
+   226
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 138,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   227
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 139,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   228,
+   229,
+   230,
+   231
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 140,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   232,
+   233,
+   234
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 141,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   235,
+   236,
+   237
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 142,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   238,
+   239,
+   240,
+   241
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 143,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   242,
+   243,
+   244,
+   245,
+   246
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 144,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   247,
+   248
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 145,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   249,
+   250
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 146,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   251,
+   252,
+   253,
+   254
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 147,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   255,
+   256,
+   257
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 148,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   258
+  ],
+  "pieces": 1
+ },
+ {
+  "page": 149,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   259
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 150,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   260
+  ],
+  "pieces": 14
+ },
+ {
+  "page": 151,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   261
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 152,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   262
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 153,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   263
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 154,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   264,
+   265,
+   266,
+   267,
+   268
+  ],
+  "pieces": 13
+ },
+ {
+  "page": 155,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   269,
+   270,
+   271,
+   272
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 156,
+  "bag": 7,
+  "section": "Defender",
+  "steps": [
+   273
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 157,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   274
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 158,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   275,
+   276,
+   277,
+   278
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 159,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   279,
+   280,
+   281,
+   282
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 160,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   283,
+   284,
+   285,
+   286
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 161,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   287,
+   288,
+   289,
+   290
+  ],
+  "pieces": 17
+ },
+ {
+  "page": 162,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   291,
+   292
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 163,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   293
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 164,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   294,
+   295,
+   296,
+   297
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 165,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   298,
+   299,
+   300
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 166,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   301
+  ],
+  "pieces": 1
+ },
+ {
+  "page": 167,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   302
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 168,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   303
+  ],
+  "pieces": 14
+ },
+ {
+  "page": 169,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   304
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 170,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   305
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 171,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   306
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 172,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   307
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 173,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   308
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 174,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   309,
+   310,
+   311,
+   312,
+   313,
+   314
+  ],
+  "pieces": 48
+ },
+ {
+  "page": 175,
+  "bag": 8,
+  "section": "Defender",
+  "steps": [
+   315,
+   316
+  ],
+  "pieces": 16
+ },
+ {
+  "page": 176,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   317,
+   318,
+   319
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 177,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   320,
+   321,
+   322,
+   323
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 178,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   324,
+   325,
+   326
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 179,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   327
+  ],
+  "pieces": 16
+ },
+ {
+  "page": 180,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   328,
+   329
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 181,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   330,
+   331,
+   332,
+   333
+  ],
+  "pieces": 13
+ },
+ {
+  "page": 182,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   334
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 183,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   335
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 184,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   336
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 185,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   337
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 186,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   338
+  ],
+  "pieces": 3
+ },
+ {
+  "page": 187,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   339,
+   340,
+   341,
+   342
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 188,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   343,
+   344,
+   345
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 189,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   346
+  ],
+  "pieces": 3
+ },
+ {
+  "page": 190,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   347
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 191,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   348
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 192,
+  "bag": 9,
+  "section": "Defender",
+  "steps": [
+   349
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 193,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   350
+  ],
+  "pieces": 3
+ },
+ {
+  "page": 194,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   351,
+   352,
+   353,
+   354
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 195,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   355,
+   356,
+   357
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 196,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   358,
+   359
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 197,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   360,
+   361
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 198,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   362,
+   363
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 199,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   364
+  ],
+  "pieces": 16
+ },
+ {
+  "page": 200,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   365
+  ],
+  "pieces": 22
+ },
+ {
+  "page": 201,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   366,
+   367
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 202,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   368,
+   369,
+   370,
+   371,
+   372,
+   373
+  ],
+  "pieces": 13
+ },
+ {
+  "page": 203,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   374,
+   375
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 204,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   376,
+   377
+  ],
+  "pieces": 3
+ },
+ {
+  "page": 205,
+  "bag": 10,
+  "section": "Defender",
+  "steps": [
+   378
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 206,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   379,
+   380
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 207,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   381,
+   382,
+   383,
+   384
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 208,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   385,
+   386,
+   387,
+   388
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 209,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   389
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 210,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   390
+  ],
+  "pieces": 3
+ },
+ {
+  "page": 211,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   391
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 212,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   392,
+   393,
+   394,
+   395
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 213,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   396
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 214,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   397,
+   398,
+   399,
+   400
+  ],
+  "pieces": 14
+ },
+ {
+  "page": 215,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   401
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 216,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   402,
+   403
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 217,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   404,
+   405,
+   406
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 218,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   407,
+   408
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 219,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   409,
+   410
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 220,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   411
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 221,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   412
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 222,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   413
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 223,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   414
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 224,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   415
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 225,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   416
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 226,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   417
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 227,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   418
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 228,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   419
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 229,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   420
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 230,
+  "bag": 11,
+  "section": "Defender",
+  "steps": [
+   421
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 231,
+  "bag": 12,
+  "section": "Defender",
+  "steps": [
+   422
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 232,
+  "bag": 12,
+  "section": "Defender",
+  "steps": [
+   423,
+   424,
+   425,
+   426,
+   427,
+   428
+  ],
+  "pieces": 16
+ },
+ {
+  "page": 233,
+  "bag": 12,
+  "section": "Defender",
+  "steps": [
+   429,
+   430,
+   431
+  ],
+  "pieces": 17
+ },
+ {
+  "page": 234,
+  "bag": 12,
+  "section": "Defender",
+  "steps": [
+   432,
+   433,
+   434,
+   435
+  ],
+  "pieces": 17
+ },
+ {
+  "page": 235,
+  "bag": 12,
+  "section": "Defender",
+  "steps": [
+   436,
+   437
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 236,
+  "bag": 12,
+  "section": "Defender",
+  "steps": [
+   438,
+   439,
+   440
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 237,
+  "bag": 12,
+  "section": "Defender",
+  "steps": [
+   441,
+   442
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 238,
+  "bag": 12,
+  "section": "Defender",
+  "steps": [
+   443
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 239,
+  "bag": 12,
+  "section": "Defender",
+  "steps": [
+   444
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 240,
+  "bag": null,
+  "section": "Choose a version",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 241,
+  "bag": null,
+  "section": "Choose a version",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 242,
+  "bag": 12,
+  "section": "Expedition",
+  "steps": [
+   445
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 243,
+  "bag": 12,
+  "section": "Expedition",
+  "steps": [
+   446
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 244,
+  "bag": 12,
+  "section": "Expedition",
+  "steps": [
+   447
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 245,
+  "bag": 12,
+  "section": "Expedition",
+  "steps": [
+   448,
+   449,
+   450,
+   451,
+   452,
+   453
+  ],
+  "pieces": 21
+ },
+ {
+  "page": 246,
+  "bag": 12,
+  "section": "Expedition",
+  "steps": [
+   454,
+   455,
+   456,
+   457
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 247,
+  "bag": 12,
+  "section": "Expedition",
+  "steps": [
+   458
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 248,
+  "bag": 12,
+  "section": "Expedition",
+  "steps": [
+   459
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 249,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   460,
+   461
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 250,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   462,
+   463,
+   464,
+   465
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 251,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   466,
+   467
+  ],
+  "pieces": 24
+ },
+ {
+  "page": 252,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   468
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 253,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   469,
+   470
+  ],
+  "pieces": 10
+ },
+ {
+  "page": 254,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   471,
+   472,
+   473,
+   474
+  ],
+  "pieces": 14
+ },
+ {
+  "page": 255,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   475,
+   476,
+   477,
+   478
+  ],
+  "pieces": 16
+ },
+ {
+  "page": 256,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   479,
+   480
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 257,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   481
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 258,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   482
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 259,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   483,
+   484,
+   485,
+   486
+  ],
+  "pieces": 17
+ },
+ {
+  "page": 260,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   487
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 261,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   488
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 262,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   489,
+   490,
+   491,
+   492
+  ],
+  "pieces": 17
+ },
+ {
+  "page": 263,
+  "bag": 13,
+  "section": "Expedition",
+  "steps": [
+   493,
+   494
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 264,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   495
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 265,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   496,
+   497,
+   498,
+   499
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 266,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   500,
+   501
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 267,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   502,
+   503
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 268,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   504,
+   505
+  ],
+  "pieces": 22
+ },
+ {
+  "page": 269,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   506,
+   507
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 270,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   508,
+   509
+  ],
+  "pieces": 16
+ },
+ {
+  "page": 271,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   510,
+   511
+  ],
+  "pieces": 24
+ },
+ {
+  "page": 272,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   512,
+   513
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 273,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   514
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 274,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   515
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 275,
+  "bag": 14,
+  "section": "Expedition",
+  "steps": [
+   516
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 276,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   517,
+   518,
+   519,
+   520
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 277,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   521
+  ],
+  "pieces": 18
+ },
+ {
+  "page": 278,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   522
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 279,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   523,
+   524,
+   525,
+   526
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 280,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   527
+  ],
+  "pieces": 7
+ },
+ {
+  "page": 281,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   528
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 282,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   529
+  ],
+  "pieces": 1
+ },
+ {
+  "page": 283,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   530,
+   531,
+   532,
+   533
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 284,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   534,
+   535,
+   536,
+   537
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 285,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   538,
+   539,
+   540
+  ],
+  "pieces": 13
+ },
+ {
+  "page": 286,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   541,
+   542,
+   543
+  ],
+  "pieces": 14
+ },
+ {
+  "page": 287,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   544,
+   545,
+   546,
+   547
+  ],
+  "pieces": 12
+ },
+ {
+  "page": 288,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   548,
+   549,
+   550
+  ],
+  "pieces": 5
+ },
+ {
+  "page": 289,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   551
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 290,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   552
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 291,
+  "bag": 15,
+  "section": "Expedition",
+  "steps": [
+   553
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 292,
+  "bag": 12,
+  "section": "Bulge hood A",
+  "steps": [
+   1
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 293,
+  "bag": 12,
+  "section": "Bulge hood A",
+  "steps": [
+   2
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 294,
+  "bag": 12,
+  "section": "Bulge hood A",
+  "steps": [
+   3
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 295,
+  "bag": 12,
+  "section": "Bulge hood A",
+  "steps": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 296,
+  "bag": 12,
+  "section": "Bulge hood A",
+  "steps": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "pieces": 15
+ },
+ {
+  "page": 297,
+  "bag": 12,
+  "section": "Bulge hood A",
+  "steps": [
+   12,
+   13,
+   14
+  ],
+  "pieces": 2
+ },
+ {
+  "page": 298,
+  "bag": 12,
+  "section": "Bulge hood A",
+  "steps": [
+   15,
+   16,
+   17,
+   18
+  ],
+  "pieces": 14
+ },
+ {
+  "page": 299,
+  "bag": 12,
+  "section": "Bulge hood A",
+  "steps": [
+   19
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 300,
+  "bag": 12,
+  "section": "Sleek hood B",
+  "steps": [
+   1
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 301,
+  "bag": 12,
+  "section": "Sleek hood B",
+  "steps": [
+   2
+  ],
+  "pieces": 6
+ },
+ {
+  "page": 302,
+  "bag": 12,
+  "section": "Sleek hood B",
+  "steps": [
+   3
+  ],
+  "pieces": 4
+ },
+ {
+  "page": 303,
+  "bag": 12,
+  "section": "Sleek hood B",
+  "steps": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "pieces": 11
+ },
+ {
+  "page": 304,
+  "bag": 12,
+  "section": "Sleek hood B",
+  "steps": [
+   8,
+   9
+  ],
+  "pieces": 9
+ },
+ {
+  "page": 305,
+  "bag": 12,
+  "section": "Sleek hood B",
+  "steps": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "pieces": 8
+ },
+ {
+  "page": 306,
+  "bag": 12,
+  "section": "Sleek hood B",
+  "steps": [
+   14
+  ],
+  "pieces": 0
+ },
+ {
+  "page": 307,
+  "bag": null,
+  "section": "Parts inventory",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 308,
+  "bag": null,
+  "section": "Parts inventory",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 309,
+  "bag": null,
+  "section": "Parts inventory",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 310,
+  "bag": null,
+  "section": "Parts inventory",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 311,
+  "bag": null,
+  "section": "Feedback",
+  "steps": [],
+  "pieces": 0
+ },
+ {
+  "page": 312,
+  "bag": null,
+  "section": "Back cover",
+  "steps": [],
+  "pieces": 0
+ }
+]

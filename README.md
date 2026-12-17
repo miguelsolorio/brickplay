@@ -1,0 +1,125 @@
+# Brickplay
+
+Brickplay turns LEGO instructions into an interactive 3D build. Play one brick at a time, rotate the model to see a hidden connection, or open the original diagram alongside it. Your camera stays where you put it while playback continues.
+
+![Brickplay showing the finished Land Rover Classic Defender 90 and playback controls](docs/screenshots/brickplay.png)
+
+## Get started
+
+With Node.js 22.12 or later and a WebGL 2 browser, run the following from the project folder.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The included Land Rover Classic Defender 90 (10317) opens in its finished Expedition configuration. Press **Play** to start on page 12.
+
+For offline use, run `npm run offline` and open **`output/Brickplay.html`** in a browser. The file includes the player, installed models and diagrams. Rebuild it after changing the library. Bookmarks are stored per set in the browser. The dev server and offline file have separate bookmarks.
+
+## Follow the build
+
+Use the long orange timeline to jump between pages and the shorter slider to scrub through the current page. Playback runs from **0.25× to 20×**. Settings can pause after each step or page. At 8× or faster, pause to inspect the parts tray.
+
+![Page 291 in Brickplay with the highlighted roof accessory and its original instruction diagram side by side](docs/screenshots/manual.png)
+
+Drag to orbit, right-drag or middle-drag to pan, and scroll to zoom. On touchscreens, pan with two fingers and pinch to zoom. Press **R** to resume automatic framing.
+
+| Action | Control |
+| --- | --- |
+| Play or pause | Space |
+| Pause immediately | Esc |
+| Return to the start and keep your view | Stop button |
+| Move one brick backward or forward | ← or → |
+| Move one page backward or forward | Shift + ← or → |
+| Replay the current page | P |
+| Browse pages | G |
+| Toggle the original diagram | M |
+| Focus on the current placement | C |
+| Compare highlight styles | H |
+| Switch between the finished model and your build | V |
+| Toggle full screen | F |
+
+**Finished model** returns to the opening view. **Back to build** restores your page, camera, progress and diagram. Use the library icon beside the set number to switch builds.
+
+### Inspect a connection
+
+Click or tap a brick to pause and pull out nearby parts. Move the slider from **Assembled** to **Exploded**, select another piece with the arrow keys, or choose **Isolate part**. Press **Esc** to return to the paused build with your original camera position.
+
+![Part inspection in Brickplay with the tire separated from the wheel rim](docs/screenshots/inspection.png)
+
+The inspection group uses the current step, subassembly and nearby bounding boxes. It can differ from the printed assembly.
+
+### Find the current brick
+
+Press **H** to compare eleven highlights on the same part. **Double outline** is the default. **Green glow** keeps the original brick color visible, while **Safety stripes** makes small parts easy to spot. Select **No highlight** to turn the effect off. Brickplay saves your choice and respects reduced motion for **Pulse rings**.
+
+![Brickplay's eleven highlight styles and the unhighlighted part for comparison](docs/screenshots/highlights.png)
+
+## Add a manual
+
+In Codex, use the [Brickplay import skill](skills/brickplay-import/SKILL.md). To install it on another machine, copy `skills/brickplay-import` into `~/.codex/skills/`, open this project in Codex and attach the manual and any matching model.
+
+> $brickplay-import Add this manual to my library and verify playback.
+
+For command-line imports, set up the Python environment once.
+
+```sh
+uv venv .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+```
+
+**PDF only.** This example adds a diagram guide with page playback, zoom and pan. Page positions count from one in the PDF. Omit the range to include all pages.
+
+```sh
+npm run import -- "/path/to/manual.pdf" --id model-one --title "Model One" \
+  --first 5 --last 52 --diagrams
+```
+
+**3D playback.** To upgrade that entry, supply an MPD or LDR with ordered top-level `STEP` or `ROTSTEP` groups. For a new entry, omit `--replace`. The optional fit check requires a C++17 compiler.
+
+```sh
+npm run import -- "/path/to/manual.pdf" --id model-one --title "Model One" \
+  --first 5 --last 52 --model "/path/to/ordered.mpd" --replace --check-fits
+npm run offline
+node skills/brickplay-import/scripts/verify.mjs model-one
+```
+
+Open `/?set=model-one` on the dev server or choose **Model One** in the library. Imports stay local in `public/sets/` and update [the catalog](public/library.json). Review private manuals and model licenses before sharing a checkout or offline build.
+
+- The importer can discover a matching MPD or LDR alongside the PDF or under `data/` using the set ID. For missing parts, pass `--ldraw "/path/to/complete.zip"` with an archive containing an `ldraw/` directory.
+- The text scanner expects 26 pt step numbers and 8 pt quantities. Adjust `--step-size` and `--qty-size` to match the manual. The automatic check compares printed quantities with flattened model counts. Placement and order still need visual review.
+- For scanned pages or repeat groups, review the sequence before supplying `--map mapping.json`. For example, `{"5":[1,2],"6":[3]}` assigns the first two nonempty model groups to page 5 and the third to page 6. The labels do not reorder the model. A map must cover every selected page and group. Use an empty array for a later inspection page. Manual maps bypass automatic quantity matching.
+- Inspect `fit-review.json` for possible overlaps and parts without earlier neighbors. Pins, flexible parts and separate assemblies can raise false alarms. Branches, removals and special attachments may need custom authoring.
+
+## Included build and accuracy
+
+The Defender guide spans **295 pages**, **631 numbered steps** and **2,497 moves**, including alternative finishes. The main assembly starts on page 32 after the separate tools. Pages 240–241 introduce the choices. Expedition ends on page 291. The raised and smooth hood alternatives begin on pages 292 and 300. Each route stops at its own end. Find the parts inventory under **Help**.
+
+Brickplay adapts [Florent Faramond’s LDraw model](https://forums.ldraw.org/t/icons-2023/5186/2) with placement corrections, reconstructed hoods and a flexible engine wire. A previously built assembly can move as a unit. Temporary supports, stickers and multipart components can affect the rendered count. Motion paths and some fittings are approximate. Check the original diagram for orientation, cords and stickers. The viewer does not simulate physical fit.
+
+See [model and part credits](public/credits.txt) and the [LDraw license information](public/CAreadme.txt). This is an unofficial guide. The supplied diagrams are included for personal use.
+
+## Development
+
+The precomputed player assets are included. Run browser checks with Chrome installed and the dev server running, or set `APP_URL` to the offline file URL.
+
+| Command | Result |
+| --- | --- |
+| `npm test` | Check every Defender page, move, assembly reference and finish |
+| `npm run test:render` | Render all 295 build pages |
+| `npm run test:controls` and `npm run test:speed` | Check scrubbing, camera persistence and 20× playback |
+| `npm run test:finished`, `npm run test:inspect` and `npm run test:highlights` | Check the opening view, part inspection and highlighting |
+| `npm run build` | Generate the static site in `dist/` |
+| `npm run offline` then `npm run screenshots` | Build the offline library and refresh the four README screenshots |
+| `npm run demo` | Record a silent 30-second H.264 demo in `output/Brickplay-30s.mp4` using the Python environment and local player |
+
+For an importer test, run `.venv/bin/python tests/import.py` after building the site. Serve `tmp/import-test` on localhost port 5196 and run `node tests/library.mjs` to check library switching.
+
+### Reproduce the Defender review
+
+Run `npm run review -- "/path/to/the/manual.pdf"` with the original 10317 PDF. The review rebuilds the timeline, checks the meshes, exercises the offline player and captures each event. It writes `output/Brickplay-Audit.html` and `output/Brickplay-Audit.json`. Keep the HTML report beside `Brickplay.html` for its page links to work.
+
+The [page map](scripts/pages.json) and [callout mapping](data/10317-callouts.json) apply to this PDF edition. The report distinguishes original CAD placements, part changes, adapted placements and reconstructed geometry. Unordered groups can have multiple valid sequences.
+
+To regenerate individual assets, run `.venv/bin/python scripts/sequence.py` followed by `.venv/bin/python scripts/mesh.py`. Use `.venv/bin/python scripts/pages.py "/path/to/the/manual.pdf"` to regenerate diagrams. The source MPD and LDraw subset live in `data/`.

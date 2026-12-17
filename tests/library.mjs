@@ -1,0 +1,32 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+try {
+  const p = await browser.newPage()
+  p.on('pageerror', console.error)
+  const ready = () => p.waitForSelector('#loading', { state: 'hidden', timeout: 7000 })
+  await p.goto('http://localhost:5196/?set=paper')
+  await ready()
+  await p.waitForSelector('#paper')
+  await p.click('#next')
+  assert.equal(await p.textContent('#page'), '2')
+  await p.click('#library')
+  await p.click('#books a[href*="set=model"]')
+  await ready()
+  await p.waitForSelector('#stage canvas')
+  await p.click('#play')
+  await p.waitForTimeout(370)
+  await p.click('#play')
+  assert.equal(await p.textContent('#page'), '1')
+  await p.click('#next')
+  assert.equal(await p.textContent('#page'), '2')
+  await p.click('#manual')
+  await p.waitForSelector('#diagram:visible')
+  await p.click('#library')
+  await p.click('#books a:first-child')
+  await ready()
+  assert.equal(await p.textContent('#page'), '12')
+  console.log('Library switch and both import modes passed')
+} finally {
+  await browser.close()
+}

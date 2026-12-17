@@ -1,0 +1,4 @@
+# Preserve the original LDraw model and license files byte for byte.
+data/*.mpd -text -whitespace
+public/CA*.txt -text -whitespace
+*.pack binary

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brickplay · Defender 90 · Page review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1360px;padding:26px 4%;color:#192521;background:#f5f6f3;font:15px/1.5 system-ui}h1{letter-spacing:-.05em;margin:4px 0;font-size:clamp(26px,3vw,40px)}h2{letter-spacing:-.035em;margin:12px 0}b{color:#11634c}p{max-width:97ch;margin:7px 0}
+nav,section{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav{padding:12px 0;border-bottom:1px solid #d3d9d7}button,select,input,a{background:white;color:inherit;font:inherit;border:1px solid #ccd4d1;border-radius:9px;padding:7px 11px;text-decoration:none;cursor:pointer}button:hover,a:hover,button.on{background:#22342c;color:white}button:disabled{opacity:.4}a{margin-left:auto}article{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}img{width:100%;height:auto;border-radius:10px}details{background:white;padding:10px 16px;margin:12px 0;border-radius:10px}summary{cursor:pointer;font-weight:600}pre{overflow:auto;white-space:pre-wrap;font:13px/1.65 ui-monospace,monospace}small{letter-spacing:.09em;text-transform:uppercase;font-weight:650;color:#61776e}#note{color:#924207}
+@media(max-width:700px){article{grid-template-columns:1fr}a{margin-left:0}}
+</style>
+<small>Brickplay &nbsp; / &nbsp; Manual 10317</small>
+<h1>Brickplay · Defender 90 review</h1>
+<b>295 pages · 631 numbered steps · 1,423 quantity labels</b>
+<p>The player follows the printed step headings. Part counts match the reviewed picture mapping after accounting for repeats, tool packs, preassembled parts, reused items and bag illustrations.</p>
+<details><summary>What was verified?</summary>
+<p>CAD_TOTAL of PLACEMENTS mesh occurrences match the source model’s step, part, color and transform after accounting for local assembly origins. The rest include edits and reconstructed hoods. Occurrences include repeat views, alternate branches, compound parts and accessories fitted later.</p>
+<p>These checks do not establish the exact physical placement of every brick. The manual leaves some placements unordered or obscured. The inset sequences were visually reviewed. The parts list below shows actual playback order within each event. The diagrams and player use different viewing angles.</p>
+<p>The volume screen sampled transformed triangles in three directions at intervals of 1.55 LDraw units. It raised SIGNALS possible overlaps. Pin fits, unsealed geometry, friction and loose objects can produce signals. No signal does not guarantee a valid connection. A start means there was no nearby earlier part in the current model, which is common with separate subassemblies. Sticker overlays and spare tiles were excluded from the volume screen. Use the original diagram for uncertain fits, stickers and flexible pieces.</p>
+</details>
+<nav><button id="prev">←</button><label>Page <input id="jump" type="number" min="12" max="306" value="12"></label><button id="next">→</button>
+<select id="filter"><option value="all">All pages</option><option value="notes">Notes and fixes</option><option value="flags">Overlap signals</option><option value="large">Overlap ≥ 10%</option><option value="starts">Separate starts</option><option value="adapted">Edited or reconstructed</option></select>
+<a id="link">Open in offline player ↗</a></nav>
+<h2 id="title"></h2>
+<p id="note"></p>
+<section id="steps"></section>
+<article><div><small>Original page</small><img id="diagram" alt="Manual"></div><div><small>Player at end of event</small><img id="pose" alt="3D player"></div></article>
+<p id="stats"></p>
+<details><summary>Playback order and coordinates</summary><p>Each row gives the element, LDraw color, position in LDraw units, rotation matrix by row and source comparison. The two halves of a hinge can share one move.</p><pre id="parts"></pre></details>
+<details><summary>Mapped inventory by step</summary><pre id="items"></pre></details>
+<details><summary>Geometry review</summary><pre id="flags"></pre></details>
+<script>
+const records=/*RECORDS*/
+const el=id=>document.getElementById(id)
+let list=records,current
+function show(r){
+ current=r
+ const p=r.page
+ el('jump').value=p
+ el('title').textContent='Page '+p+' · '+r.title
+ el('link').href='Brickplay.html?page='+p
+ el('diagram').src=r.diagram
+ el('note').textContent=r.note+(p>=292?' This hood is reconstructed.':'')
+ el('stats').textContent=r.labels+' printed quantity labels · '+r.poses+' mesh occurrences · '+r.flags.length+' overlap signals · '+r.starts.length+' separate starts'
+ el('steps').replaceChildren()
+ r.events.forEach((e,i)=>{
+  const btn=document.createElement('button')
+  btn.textContent=[e.n?'Step '+e.n:'',e.title].filter(Boolean).join(' · ')||'Group '+(i+1)
+  btn.onclick=()=>{
+   for(const b of el('steps').children)b.classList.toggle('on',b===btn)
+   el('pose').src=e.image
+   el('parts').textContent=e.parts.map(([id,c,...m],j)=>[j+1,id,'color '+c,'('+[m[3],m[7],m[11]]+')','['+m.filter((x,i)=>i%4!==3)+']',e.origin[j]].join('   ')).join('\n')||'Assembly or inspection'
+  }
+  el('steps').append(btn)
+ })
+ el('steps').lastChild.click()
+ el('items').textContent=r.inventory.map(([n,qty])=>(n?'Step '+n:'Group')+'    '+Object.entries(qty).map(([k,v])=>v+' × '+k).join(', ')).join('\n')||'No new parts called out'
+ const fmt=([page,n,i,k])=>'p'+page+' step '+n+' #'+(i+1)+' '+k
+ el('flags').textContent=[...r.flags.map(([s,c,d,x,y])=>(s*100).toFixed(1)+'%   '+fmt(x)+' / '+fmt(y)),...r.starts.map(x=>'Start   '+fmt(x))].join('\n')||'No signals'
+ el('prev').disabled=list.indexOf(r)<=0
+ el('next').disabled=list.indexOf(r)>=list.length-1
+}
+el('filter').onchange=()=>{
+ const f=el('filter').value
+ list=records.filter(r=>({all:true,notes:r.note,flags:r.flags.length,large:r.flags.some(a=>a[0]>=.1),starts:r.starts.length,adapted:r.events.some(e=>e.origin.some(x=>x!=='CAD'))})[f])
+ show(list[0])
+}
+el('jump').onchange=()=>{list=records;el('filter').value='all';show(records[+el('jump').value-12]||records[0])}
+el('prev').onclick=()=>show(list[list.indexOf(current)-1])
+el('next').onclick=()=>show(list[list.indexOf(current)+1])
+document.onkeydown=e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowRight')el('next').click();if(e.key==='ArrowLeft')el('prev').click()}
+show(records[0])
+</script>
+</html>
