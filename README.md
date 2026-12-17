@@ -19,6 +19,12 @@ For offline use, run `npm run offline` and open **`output/Brickplay.html`** in a
 
 For a hosted build, run `npm run build -- --base https://example.com/` using your site's public URL in place of the example. Vite will include the full image URL in social previews. Configure your host to serve `/index.html` for `/set/*` so direct links and refreshes work. Vite's dev and preview servers already do this.
 
+### Publish the portfolio player
+
+[Open Brickplay](https://miguelsolorio.com/projects/brickplay/). Run `npm run build:site` to produce `dist/site/` with the three reviewed 3D models. The public player uses fragment links like `#/set/77984/page/90` and opens manuals on LEGO.com. Only the rendered model covers ship with the player. Scanned pages, page thumbnails and additional local imports stay private.
+
+Run `npm run deploy:site` to test, rebuild and publish. It pushes only the public build and its workflow to the portfolio repository’s separate `deploy/brickplay` branch. GitHub Actions uploads the result to `/projects/brickplay/` using the portfolio’s FTPS secrets. Pushing to this private repository alone does not deploy. Never upload the full `dist/` or offline build.
+
 ### Link to a build
 
 | Path | Opens |

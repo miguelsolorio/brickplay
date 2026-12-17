@@ -8,7 +8,7 @@ export function asset(path, global = false) {
   if (!global) path = prefix + path
   if (urls.has(path)) return urls.get(path)
   const embedded = document.getElementById('asset:' + path)
-  if (!embedded) return path
+  if (!embedded) return import.meta.env.BASE_URL + path.slice(1)
   const bytes = Uint8Array.from(atob(embedded.textContent), (ch) => ch.charCodeAt(0))
   const url = URL.createObjectURL(new Blob([bytes], { type: embedded.dataset.type }))
   urls.set(path, url)

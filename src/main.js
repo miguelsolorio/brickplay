@@ -1,6 +1,6 @@
 import { highlightStyles } from './highlights'
 import { libraryButton, reader } from './books'
-import { readRoute, setURL } from './routes'
+import { readRoute, setURL, usesHash } from './routes'
 import { asset, loadJSON, selectBook } from './assets'
 import './style.css'
 import {
@@ -116,7 +116,7 @@ async function loadLibrary() {
     }
   }
 }
-if (location.protocol === 'file:') {
+if (usesHash(location)) {
   window.addEventListener('hashchange', () => location.reload())
 }
 const books = await loadLibrary()
@@ -127,6 +127,10 @@ const { first, last } = book,
   defender = book.id === '10317',
   reading = book.mode === 'diagram'
 const guided = book.guided
+const manualURL = book.externalManual
+  ? 'https://www.lego.com/en-us/service/building-instructions/' + book.id
+  : null
+if (manualURL) label('manual', 'Open instructions on LEGO.com in a new tab (M)')
 selectBook(book.id)
 document.body.classList.toggle('reading', reading)
 document.body.classList.toggle('guided', !!guided)
@@ -159,6 +163,10 @@ let {
   guideCamera = null,
   previewCamera = null,
 } = saved
+if (manualURL) {
+  manual = false
+  returnManual = null
+}
 if (!Number.isInteger(highlightStyle) || !highlightStyles[highlightStyle]) highlightStyle = 0
 let pageSelected = false,
   playing = false,
@@ -274,7 +282,7 @@ function playerUI() {
   )
   $('rate').textContent = rate + '×'
   $('manual').classList.toggle('active', manual)
-  $('manual').setAttribute('aria-pressed', manual)
+  if (!manualURL) $('manual').setAttribute('aria-pressed', manual)
   $('prev').disabled = page.page === first
   $('next').disabled = page.page === last
   $('rew').disabled = reading ? tick.index === 0 : position <= 0.001
@@ -659,6 +667,10 @@ function modal(title, kind, html) {
   $('modal').showModal()
   $('content').scrollTop = 0
 }
+function pageThumbnail(number) {
+  if (manualURL) return ''
+  return '<img loading="lazy" alt="" src="' + asset('/thumb/' + number + '.webp') + '">'
+}
 function browse() {
   modal(
     'Build pages',
@@ -701,9 +713,8 @@ function browse() {
       if (bag && (bag === -1 ? pg.page < 240 : pg.bag !== bag)) continue
       const b = document.createElement('button')
       b.innerHTML =
-        '<img loading="lazy" alt="" src="' +
-        asset('/thumb/' + pg.page + '.webp') +
-        '"><b>Page ' +
+        pageThumbnail(pg.page) +
+        '<b>Page ' +
         pg.page +
         '</b><small>' +
         pg.title +
@@ -885,6 +896,18 @@ function settings() {
   ])
 }
 function help() {
+  if (manualURL)
+    return modal(
+      'Using Brickplay',
+      'small',
+      '<p>Press Space to play or pause. Use the arrows to move one brick at a time, Shift with an arrow to change pages and G to browse pages.</p>' +
+        '<p>Drag to orbit, scroll or pinch to zoom and press R to reset the view. Select a brick to inspect it. Use V to switch between the finished model and your build.</p>' +
+        '<p>This unofficial 3D reconstruction is approximate. Press M to open the <a href="' +
+        manualURL +
+        '" target="_blank" rel="noopener">original instructions on LEGO.com</a>.</p><p><a href="' +
+        asset('/credits.txt') +
+        '" target="_blank" rel="noopener">Model and LDraw credits</a></p>',
+    )
   if (!defender)
     return modal(
       'Using Brickplay',
@@ -930,6 +953,11 @@ function help() {
   click('inventory', () => manualPage(307))
 }
 function manualPage(p) {
+  if (manualURL) {
+    setPlaying(false)
+    window.open(manualURL, '_blank', 'noopener,noreferrer')
+    return
+  }
   modal(
     'Manual · Page ' + p,
     'big',
@@ -1150,6 +1178,7 @@ function initUI() {
   click('help', help)
   click('manual', () => {
     if (reading) return
+    if (manualURL) return manualPage(page.page)
     manual = !manual
     if (overview) returnManual = null
     previous = null
@@ -1205,9 +1234,8 @@ function initUI() {
     if ($('hover').dataset.page != p.page) {
       $('hover').dataset.page = p.page
       $('hover').innerHTML =
-        '<img alt="" src="' +
-        asset('/thumb/' + p.page + '.webp') +
-        '"><b>Page ' +
+        pageThumbnail(p.page) +
+        '<b>Page ' +
         p.page +
         '</b> · ' +
         p.title
