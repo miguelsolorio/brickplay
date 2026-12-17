@@ -44,9 +44,86 @@ for (const t of ticks) {
 assert.equal(bricks.filter((b) => b.n === 394 && b.id.startsWith('ucs-hose-')).length, 6)
 assert.equal(bricks.filter((b) => b.id === '27507.dat').length, 32)
 assert.equal(bricks.filter((b) => b.n === 726).length, 8)
-assert.equal(ticks.find((t) => t.event.n === 150).moving.length, 6 * 62)
+const atStep = (n) => bricks.filter((b) => b.n === n)
+const attachment = (n) => ticks.find((t) => t.event.n === n).moving
+for (const [n, count] of [
+  [147, 6],
+  [228, 1],
+]) {
+  const parts = atStep(n)
+  assert.equal(parts.length, count * 4)
+  for (let j = 0; j < parts.length; j += 4) {
+    const stack = parts.slice(j, j + 4)
+    assert.deepEqual(
+      stack.map((b) => b.id),
+      ['44294.dat', '32123a.dat', '62462.dat', '32123a.dat'],
+    )
+    const [axle, lower, sleeve, upper] = stack.map((b) => b.matrix)
+    for (const m of [lower, sleeve, upper])
+      assert.ok(Math.hypot(m[3] - axle[3], m[11] - axle[11]) < 0.01)
+    assert.ok(Math.abs(lower[7] - sleeve[7] - 25) < 0.01)
+    assert.ok(Math.abs(sleeve[7] - upper[7] - 25) < 0.01)
+  }
+}
+assert.equal(attachment(149).length, 6 * 24)
+assert.equal(attachment(150).length, 6 * 63)
+assert.equal(attachment(230).length, 24)
+assert.equal(attachment(231).length, 63)
+assert.equal(attachment(391).length, 2 * 41)
+assert.equal(attachment(1207)[0].n, 1136)
+assert.deepEqual(
+  atStep(1201)
+    .slice(0, 2)
+    .map((b) => b.id),
+  ['3024.dat', '11477.dat'],
+)
+const housing = ['3020.dat', '3022.dat', ...Array(4).fill('11153.dat')]
+assert.deepEqual(
+  atStep(1326).map((b) => b.id),
+  [...housing, ...housing],
+)
+for (const n of [1148, 1184])
+  assert.equal(atStep(n).filter((b) => b.id === '3069bps1.dat').length, 2)
+
+// Multi-piece bodies and preassembled legs enter as one unit per figure.
+for (const [page, count] of [
+  [82, 2],
+  [116, 2],
+  [403, 3],
+]) {
+  const moves = ticks.filter((t) => t.pg.sourcePage === page && !t.event.n)
+  assert.deepEqual(
+    moves.filter((t) => t.pieces.length > 1).map((t) => t.pieces.length),
+    Array(count).fill([3, 5]).flat(),
+  )
+}
+const prints = Object.values(stickers).flatMap(({ id, prints }) =>
+  prints.filter((d) => d.factoryPrint).map((d) => [d.factoryPrint, id]),
+)
+assert.equal(prints.length, 45)
+// Both transparent gun windows point their local +Y axis out of the hull.
+for (const [index, entry] of Object.entries(stickers)) {
+  if (entry.id !== '18675.dat') continue
+  const { right, down } = entry.prints[0]
+  const m = bricks[index].matrix
+  const normalY = down[2] * right[0] - down[0] * right[2]
+  assert.ok(normalY * m[5] * m[7] > 0)
+}
+for (const [key, part, count] of [
+  ['dish', '50990b.dat', 1],
+  ['hood', '88930.dat', 2],
+  ['glass', '18675.dat', 2],
+])
+  assert.equal(prints.filter(([k, id]) => k === key && id === part).length, count)
+for (const [part, count] of [
+  ['3960psb', 1],
+  ['85984ps1', 4],
+  ['14769p06', 3],
+  ['30480ps0', 1],
+])
+  assert.equal(bricks.filter((b) => b.id === part + '.dat').length, count)
 const hosts = Object.values(stickers).flatMap(({ id, prints }) =>
-  prints.map((d) => [d.sticker, id]),
+  prints.filter((d) => Number.isInteger(d.sticker)).map((d) => [d.sticker, id]),
 )
 assert.equal(hosts.length, 15)
 assert.deepEqual(
