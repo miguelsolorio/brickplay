@@ -21,12 +21,12 @@
   </head>
   <body>
     <header>
-      <button id="home" class="brand" title="Show the original finished model">
+      <button id="home" class="brand" aria-label="Show the original finished model">
         <img src="/mark.svg" alt="" />Brickplay
       </button>
       <span class="divider"></span>
       <h1>
-        <button id="library" title="Build library" popovertarget="buildPicker" disabled>
+        <button id="library" data-tooltip="Build library" popovertarget="buildPicker" disabled>
           <img alt="" />
           <span id="buildTitle"></span>
           <span class="badge"></span>
@@ -50,8 +50,8 @@
       <div class="grow"></div>
       <button id="back" class="pill" aria-keyshortcuts="V" hidden></button>
       <span class="divider"></span>
-      <button id="help" title="Help and shortcuts"><i data-i="CircleHelp"></i></button>
-      <button id="fullscreen" title="Full screen (F)"><i data-i="Maximize"></i></button>
+      <button id="help" aria-label="Help and shortcuts"><i data-i="CircleHelp"></i></button>
+      <button id="fullscreen" aria-label="Full screen (F)"><i data-i="Maximize"></i></button>
     </header>
     <div id="body">
       <div id="workspace">
@@ -64,7 +64,7 @@
         </section>
         <section id="info">
           <div class="eyebrow"><span class="dot"></span><span id="status">Model preview</span></div>
-          <button id="chapter">
+          <button id="chapter" data-tooltip="Build options">
             <span id="name">Expedition</span> <i data-i="ChevronDown"></i>
           </button>
           <div id="meta">2,335 pieces <b>·</b> 15 bags</div>
@@ -74,19 +74,17 @@
         </div>
         <div id="orientation"><div id="cube"></div></div>
         <div class="toolbar panel">
-          <button id="zoomIn" title="Zoom in (+)"><i data-i="Plus"></i></button>
-          <button id="zoomOut" title="Zoom out (−)"><i data-i="Minus"></i></button>
+          <button id="zoomIn" aria-label="Zoom in (+)"><i data-i="Plus"></i></button>
+          <button id="zoomOut" aria-label="Zoom out (−)"><i data-i="Minus"></i></button>
+          <button id="reset" aria-label="Reset view (R)" aria-keyshortcuts="R">
+            <i data-i="RotateCcw"></i>
+          </button>
           <hr />
-          <button id="highlights" title="Compare highlight styles (H)" aria-keyshortcuts="H">
+          <button id="focus" aria-label="Focus on placement (C)"><i data-i="Scan"></i></button>
+          <button id="highlights" aria-label="Compare highlight styles (H)" aria-keyshortcuts="H">
             <i data-i="Highlighter"></i>
           </button>
-          <button id="focus" title="Focus on placement (C)"><i data-i="Scan"></i></button>
-          <button id="reset" title="Reset view and follow build (R)"><i data-i="House"></i></button>
-        </div>
-        <div id="cameratag" hidden>
-          <button class="pill" id="follow" title="Resume automatic framing">
-            <i data-i="LockKeyhole"></i>View held<i data-i="X"></i>
-          </button>
+          <button id="sound" aria-label="Sound" aria-pressed="false"></button>
         </div>
         <div id="hints">
           <span><i data-i="Box"></i>Click a part to inspect</span
@@ -100,8 +98,8 @@
         </div>
         <div id="note" role="status" hidden></div>
         <div id="guide" class="panel" hidden>
-          <button id="guideClose" title="Close manual"><i data-i="X"></i></button>
-          <button id="expand" title="Expand diagram"><i data-i="Expand"></i></button>
+          <button id="guideClose" aria-label="Close manual"><i data-i="X"></i></button>
+          <button id="expand" aria-label="Expand diagram"><i data-i="Expand"></i></button>
           <img id="diagram" alt="Original instruction diagram" />
           <div class="caption"></div>
         </div>
@@ -109,33 +107,37 @@
       <footer class="panel" id="player">
         <div class="playerrow">
           <div class="left">
-            <button id="manual" class="pill" title="Original manual (M)" aria-keyshortcuts="M">
+            <button id="manual" class="pill" aria-label="Original manual (M)" aria-keyshortcuts="M">
               <i data-i="BookOpen"></i><span>Manual</span>
             </button>
-            <button id="pages" title="Browse pages (G)"><i data-i="LayoutGrid"></i></button>
-            <button id="pagebutton" title="Jump to page">
+            <button
+              id="pagebutton"
+              aria-label="Browse pages (G)"
+              aria-keyshortcuts="G"
+              aria-haspopup="dialog"
+            >
               <span>Page <strong id="page">12</strong> <em>/ 306</em></span
               ><i data-i="ChevronDown"></i>
             </button>
             <span class="divider"></span><span id="pagetitle">High-lift jack</span>
           </div>
           <div id="transport">
-            <button id="prev" title="Previous page (Shift + ←)"><i data-i="SkipBack"></i></button>
-            <button id="rew" title="Previous brick (←)"><i data-i="ChevronLeft"></i></button>
-            <button id="play" title="Play from page 12 (Space)"><i data-i="Play"></i></button>
-            <button id="stop" title="Stop and return to the first page">
+            <button id="prev" aria-label="Previous page (Shift + ←)"><i data-i="SkipBack"></i></button>
+            <button id="rew" aria-label="Previous brick (←)"><i data-i="ChevronLeft"></i></button>
+            <button id="play" aria-label="Play from page 12 (Space)"><i data-i="Play"></i></button>
+            <button id="stop" aria-label="Stop and return to the first page">
               <i data-i="Square"></i>
             </button>
-            <button id="fwd" title="Next brick (→)"><i data-i="ChevronRight"></i></button>
-            <button id="next" title="Next page (Shift + →)"><i data-i="SkipForward"></i></button>
+            <button id="fwd" aria-label="Next brick (→)"><i data-i="ChevronRight"></i></button>
+            <button id="next" aria-label="Next page (Shift + →)"><i data-i="SkipForward"></i></button>
           </div>
           <div class="right">
-            <button id="replay" title="Replay this page (P)"><i data-i="RotateCcw"></i></button>
-            <button id="speed" title="Playback speed">
+            <button id="replay" aria-label="Replay this page (P)"><i data-i="RotateCcw"></i></button>
+            <button id="speed" aria-label="Playback speed">
               <span id="rate">1×</span><i data-i="ChevronDown"></i>
             </button>
             <span class="divider"></span>
-            <button id="settings" title="Playback settings"><i data-i="Settings2"></i></button>
+            <button id="settings" aria-label="Playback settings"><i data-i="Settings2"></i></button>
           </div>
         </div>
         <div id="rail">
@@ -163,12 +165,12 @@
       </footer>
       <section id="inspector" aria-label="Temporary part inspection" hidden>
         <div id="inspectNav">
-          <button id="inspectPrev" title="Previous part (←)"><i data-i="ChevronLeft"></i></button>
+          <button id="inspectPrev" aria-label="Previous part (←)"><i data-i="ChevronLeft"></i></button>
           <strong id="inspectCount" aria-live="polite"></strong>
-          <button id="inspectNext" title="Next part (→)"><i data-i="ChevronRight"></i></button>
+          <button id="inspectNext" aria-label="Next part (→)"><i data-i="ChevronRight"></i></button>
         </div>
         <div id="spreadControls">
-          <button id="assemble" title="Bring the parts together">Assembled</button>
+          <button id="assemble" aria-label="Bring the parts together">Assembled</button>
           <input
             id="spread"
             aria-label="Part separation"
@@ -177,19 +179,63 @@
             max="100"
             value="88"
           />
-          <button id="explode" title="Spread the parts apart">Exploded</button>
+          <button id="explode" aria-label="Spread the parts apart">Exploded</button>
         </div>
         <button id="solo" class="pill" aria-pressed="false">Isolate part</button>
-        <button class="primary" id="leaveInspect" title="Return to build (Esc)">
+        <button class="primary" id="leaveInspect" aria-label="Return to build (Esc)">
           <i data-i="ArrowLeft"></i>Return to build
         </button>
       </section>
     </div>
     <div id="menu" class="panel" hidden></div>
+    <div id="playbackSettings" class="panel" popover role="group" aria-label="Playback settings">
+      <div role="radiogroup" aria-labelledby="pauseAfter">
+        <h3 id="pauseAfter">Pause after</h3>
+        <label>
+          <i data-i="ToyBrick"></i>Each step
+          <input type="radio" name="stopAt" value="step" />
+        </label>
+        <label>
+          <i data-i="File"></i>Each page
+          <input type="radio" name="stopAt" value="page" />
+        </label>
+        <label>
+          <i data-i="Flag"></i>Completed model
+          <input type="radio" name="stopAt" value="finish" />
+        </label>
+      </div>
+      <div role="group" aria-labelledby="displaySettings">
+        <h3 id="displaySettings">Display</h3>
+        <label>
+          <i data-i="Highlighter"></i>Highlight new bricks
+          <input type="checkbox" role="switch" id="highlightBricks" />
+        </label>
+        <button id="chooseHighlight" data-tooltip="Compare highlight styles (H)" aria-haspopup="dialog">
+          <i data-i="Copy"></i>
+          <span>Highlight style<small id="currentHighlight"></small></span>
+          <i data-i="ChevronRight"></i>
+        </button>
+        <label>
+          <i data-i="Box"></i>Show full assembly
+          <input type="checkbox" role="switch" id="fullAssembly" />
+        </label>
+      </div>
+      <div role="group" aria-labelledby="preferences">
+        <h3 id="preferences">Preferences</h3>
+        <label>
+          <i data-i="Volume2"></i>Sound
+          <input type="checkbox" role="switch" id="brickSound" />
+        </label>
+        <button id="restart" data-tooltip="Restart from the first page"><i data-i="RotateCcw"></i>Restart</button>
+        <button id="settingsHelp" data-tooltip="Show help and keyboard shortcuts" aria-haspopup="dialog">
+          <i data-i="CircleHelp"></i>Help &amp; shortcuts
+        </button>
+      </div>
+    </div>
     <dialog id="modal">
       <div id="modalhead">
         <h2></h2>
-        <button id="close" title="Close"><i data-i="X"></i></button>
+        <button id="close" aria-label="Close"><i data-i="X"></i></button>
       </div>
       <div id="content"></div>
     </dialog>

@@ -1,3 +1,4 @@
+import { initTooltips } from './tooltips'
 import { highlightStyles } from './highlights'
 import { libraryButton, reader } from './books'
 import { readRoute, setURL, usesHash } from './routes'
@@ -16,15 +17,12 @@ import {
   Plus,
   Minus,
   Scan,
-  House,
   Rotate3d,
   Highlighter,
   Hand,
   Mouse,
-  LockKeyhole,
   X,
   Expand,
-  LayoutGrid,
   SkipBack,
   SkipForward,
   Play,
@@ -37,6 +35,12 @@ import {
   Box,
   ArrowLeft,
   PackageOpen,
+  ToyBrick,
+  File,
+  Flag,
+  Copy,
+  Volume2,
+  VolumeX,
 } from 'lucide'
 import { compile, placementTime } from './timeline'
 import { enableAudio, playSnap } from './brick-sound'
@@ -54,15 +58,12 @@ const icons = {
   Plus,
   Minus,
   Scan,
-  House,
   Rotate3d,
   Highlighter,
   Hand,
   Mouse,
-  LockKeyhole,
   X,
   Expand,
-  LayoutGrid,
   SkipBack,
   SkipForward,
   Play,
@@ -75,6 +76,12 @@ const icons = {
   Box,
   ArrowLeft,
   PackageOpen,
+  ToyBrick,
+  File,
+  Flag,
+  Copy,
+  Volume2,
+  VolumeX,
 }
 const icon = (k) =>
   createElement(icons[k], { class: 'lucide-' + k.toLowerCase(), 'aria-hidden': 'true' }).outerHTML
@@ -84,12 +91,9 @@ const escapeText = (s) =>
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
 const visible = (id, val) => ($(id).hidden = !val)
 const click = (id, fn) => ($(id).onclick = fn)
-const label = (id, s) => {
-  $(id).title = s
-  $(id).setAttribute('aria-label', s)
-}
+const label = (id, s) => $(id).setAttribute('aria-label', s)
 document.querySelectorAll('[data-i]').forEach((i) => (i.outerHTML = icon(i.dataset.i)))
-document.querySelectorAll('button[title]').forEach((b) => b.setAttribute('aria-label', b.title))
+initTooltips()
 function showLoadError(error, retry = () => location.reload()) {
   const title = document.createElement('strong')
   title.textContent = 'Unable to load Brickplay'
@@ -149,7 +153,7 @@ try {
 } catch {}
 let {
   rate = 1,
-  sound = true,
+  sound = false,
   stopAt = 'finish',
   highlight = true,
   highlightStyle = 0,
@@ -205,7 +209,7 @@ const variants = !defender
   : { 291: 'Expedition', 299: 'Bulge hood · A', 306: 'Sleek hood · B' }
 const thumb = thumbnailer()
 const cameraChanged = () => {
-  visible('cameratag', !!view?.state())
+  $('reset').classList.toggle('active', !inspection && !!view?.state())
   clearTimeout(saveTimer)
   saveTimer = setTimeout(save, 120)
 }
@@ -333,7 +337,7 @@ function viewButton() {
   if ($('back').dataset.action === text) return
   $('back').dataset.action = text
   $('back').innerHTML = icon(showModel ? 'Box' : position > 0 ? 'ArrowLeft' : 'Play') + text
-  $('back').title = text + ' (V)'
+  $('back').dataset.tooltip = text + ' (V)'
   visible('back', true)
 }
 function preview(v, resetCamera = false) {
@@ -464,8 +468,7 @@ function tray() {
   if (!collapsed && !event.batch)
     for (const { part, count } of parts.values()) {
       const b = document.createElement('button')
-      b.title = part.paint + ' · ' + part.name
-      b.setAttribute('aria-label', count + ' × ' + b.title)
+      b.setAttribute('aria-label', count + ' × ' + part.paint + ' · ' + part.name)
       b.innerHTML = '<img alt="" src="' + thumb(part) + '"><small>' + count + '×</small>'
       if (tick.pieces[0]?.h === part.h) b.className = 'selected'
       b.onclick = () => {
@@ -828,7 +831,7 @@ function compareHighlights() {
     if (off) btn.id = 'disableHighlight'
     const selected = off ? !highlight : highlight && highlightStyle === i
     btn.setAttribute('aria-pressed', String(selected))
-    btn.title = detail
+    btn.dataset.tooltip = detail
     btn.innerHTML =
       '<strong>' +
       (off ? '' : '<small>' + String(i + 1).padStart(2, '0') + '</small>') +
@@ -842,58 +845,81 @@ function compareHighlights() {
     grid.append(btn)
   }
 }
-function settings() {
-  if (reading)
-    return menu($('settings'), 'Diagrams', [
-      ...(guided
-        ? [
-            [
-              'Pause after each step',
-              stopAt === 'step',
-              () => (stopAt = stopAt === 'step' ? 'finish' : 'step'),
-            ],
-            [
-              'Pause after each page',
-              stopAt === 'page',
-              () => (stopAt = stopAt === 'page' ? 'finish' : 'page'),
-            ],
-          ]
-        : []),
-      ['Start over', null, () => go(first)],
-      ['Build library', null, () => $('library').click()],
-    ])
-  menu($('settings'), 'Pause after', [
-    ...[
-      ['step', 'Each step'],
-      ['page', 'Each page'],
-      ['finish', 'Completed model'],
-    ].map(([val, title]) => [title, val === stopAt, () => (stopAt = val)]),
-    null,
-    ['Highlight style · ' + highlightStyles[highlightStyle][0], null, compareHighlights],
-    ['Highlight new bricks', highlight, () => view.highlight((highlight = !highlight))],
-    ['Show full assembly', whole, () => view.whole((whole = !whole))],
-    [
-      'Brick sounds',
-      sound,
-      () => {
-        sound = !sound
-        if (sound) {
-          enableAudio()
-          playSnap()
-        }
-      },
-    ],
-    null,
-    [
-      'Restart on page ' + first,
-      null,
-      () => {
-        seek(0.001)
-        view.reset()
-      },
-    ],
-    ['Help & shortcuts', null, help],
+function diagramSettings() {
+  menu($('settings'), 'Diagrams', [
+    ...(guided
+      ? [
+          [
+            'Pause after each step',
+            stopAt === 'step',
+            () => (stopAt = stopAt === 'step' ? 'finish' : 'step'),
+          ],
+          [
+            'Pause after each page',
+            stopAt === 'page',
+            () => (stopAt = stopAt === 'page' ? 'finish' : 'page'),
+          ],
+        ]
+      : []),
+    ['Start over', null, () => go(first)],
+    ['Build library', null, () => $('library').click()],
   ])
+}
+function initPlaybackSettings() {
+  const button = $('settings')
+  const panel = $('playbackSettings')
+  const speaker = $('sound')
+  function updateSound() {
+    $('brickSound').checked = sound
+    speaker.setAttribute('aria-pressed', String(sound))
+    speaker.dataset.tooltip = sound ? 'Mute sound' : 'Enable sound'
+    speaker.innerHTML = icon(sound ? 'Volume2' : 'VolumeX')
+  }
+  function setSound(enabled) {
+    sound = enabled
+    updateSound()
+    if (sound) {
+      enableAudio()
+      playSnap()
+    }
+    save()
+  }
+  updateSound()
+  speaker.onclick = () => setSound(!sound)
+  button.popoverTargetElement = panel
+  panel.onbeforetoggle = (event) => {
+    if (event.newState !== 'open') return
+    hideMenu()
+    const rect = button.getBoundingClientRect()
+    panel.style.setProperty('--bottom', innerHeight - rect.top + 8 + 'px')
+    panel.style.setProperty('--right', Math.max(8, innerWidth - rect.right) + 'px')
+    for (const radio of panel.querySelectorAll('[name="stopAt"]')) {
+      radio.checked = radio.value === stopAt
+    }
+    $('highlightBricks').checked = highlight
+    $('currentHighlight').textContent = highlightStyles[highlightStyle][0]
+    $('fullAssembly').checked = whole
+    panel.scrollTop = 0
+  }
+  panel.onchange = ({ target }) => {
+    if (target === $('brickSound')) return setSound(target.checked)
+    if (target.name === 'stopAt') stopAt = target.value
+    if (target === $('highlightBricks')) view.highlight((highlight = target.checked))
+    if (target === $('fullAssembly')) view.whole((whole = target.checked))
+    save()
+  }
+  click('chooseHighlight', compareHighlights)
+  click('settingsHelp', help)
+  click('restart', () => {
+    panel.hidePopover()
+    seek(0.001)
+    view.reset()
+  })
+  document.addEventListener('focusin', ({ target }) => {
+    if (panel.matches(':popover-open') && !panel.contains(target) && target !== button)
+      panel.hidePopover()
+  })
+  window.addEventListener('resize', () => panel.hidePopover())
 }
 function help() {
   if (manualURL)
@@ -929,7 +955,7 @@ function help() {
   modal(
     'Using Brickplay',
     'small',
-    '<p>Play starts on page 12. Use the long timeline to jump between pages. The short one scrubs through the moves on this page.</p><p>Click a brick to inspect the parts around it. Adjust the separation or isolate a part. Esc returns to the paused build.</p><p>Drag to orbit, right-drag to pan, and scroll to zoom. On touchscreens, use two fingers to pan and pinch. Your view stays put until you choose Home.</p>' +
+    '<p>Play starts on page 12. Use the long timeline to jump between pages. The short one scrubs through the moves on this page.</p><p>Click a brick to inspect the parts around it. Adjust the separation or isolate a part. Esc returns to the paused build.</p><p>Drag to orbit, right-drag to pan, and scroll to zoom. On touchscreens, use two fingers to pan and pinch. Select Reset view or press R to resume automatic framing.</p>' +
       [
         ['Play or pause', 'Space'],
         ['Pause immediately', 'Esc'],
@@ -969,7 +995,7 @@ function manualPage(p) {
     const b = document.createElement('button')
     const destination = routePage(p, d)
     b.innerHTML = icon(d > 0 ? 'ChevronRight' : 'ChevronLeft')
-    b.title = d > 0 ? 'Next diagram' : 'Previous diagram'
+    b.setAttribute('aria-label', d > 0 ? 'Next diagram' : 'Previous diagram')
     b.disabled = destination < first || destination > book.end
     b.onclick = () => {
       if (destination <= last) go(destination)
@@ -999,7 +1025,7 @@ function cubeUI() {
     const b = document.createElement('button')
     b.className = 'face'
     b.textContent = name
-    b.title = name + ' view'
+    b.dataset.tooltip = name + ' view'
     b.style.transform = 'rotate' + axis + '(' + angle + 'deg) translateZ(30px)'
     b.onclick = () => {
       const { object: camera, target } = view.controls
@@ -1046,6 +1072,7 @@ function initInspection() {
     $('player').inert = true
     visible('inspectInfo', true)
     visible('inspector', true)
+    $('reset').classList.remove('active')
     inspection = view.inspect(part, describe, () => {
       inspection = null
       document.body.classList.remove('inspecting')
@@ -1107,7 +1134,6 @@ function initUI() {
   click('fwd', () => advance(1))
   click('prev', () => go(routePage(page.page, -1), playing))
   click('next', () => go(routePage(page.page, 1), playing))
-  click('pages', browse)
   click('pagebutton', browse)
   if (reading) label('home', 'Build library')
   click('home', () => (reading ? $('library').click() : finishedModel()))
@@ -1173,7 +1199,8 @@ function initUI() {
       ]),
     ),
   )
-  click('settings', settings)
+  if (reading) click('settings', diagramSettings)
+  else initPlaybackSettings()
   click('highlights', compareHighlights)
   click('help', help)
   click('manual', () => {
@@ -1192,7 +1219,6 @@ function initUI() {
   click('zoomOut', () => view.zoom(1 / 0.82))
   click('focus', () => view.focus())
   click('reset', () => view.reset())
-  click('follow', () => view.reset())
   click('fullscreen', async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -1203,6 +1229,7 @@ function initUI() {
   })
   document.onfullscreenchange = () => {
     $('fullscreen').innerHTML = icon(document.fullscreenElement ? 'Minimize' : 'Maximize')
+    label('fullscreen', document.fullscreenElement ? 'Exit full screen (F)' : 'Full screen (F)')
   }
   click('close', () => $('modal').close())
   $('modal').onclick = (e) => {
@@ -1246,7 +1273,12 @@ function initUI() {
   $('timeline').onpointerleave = () => visible('hover', false)
   $('local').oninput = (e) => seek(page.start + Math.max(0.001, +e.target.value))
   document.addEventListener('keydown', (e) => {
-    if ($('modal').open || $('buildPicker').matches(':popover-open')) return
+    if (
+      $('modal').open ||
+      $('buildPicker').matches(':popover-open') ||
+      $('playbackSettings').matches(':popover-open')
+    )
+      return
     if (e.altKey || e.metaKey || e.ctrlKey) return
     if (!reading && e.key.toLowerCase() === 'v') {
       e.preventDefault()
@@ -1289,7 +1321,7 @@ function initUI() {
       ArrowLeft: e.shiftKey ? 'prev' : 'rew',
       ArrowRight: e.shiftKey ? 'next' : 'fwd',
       r: 'reset',
-      g: 'pages',
+      g: 'pagebutton',
       h: 'highlights',
       p: 'replay',
       c: 'focus',

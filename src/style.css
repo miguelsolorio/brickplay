@@ -81,6 +81,25 @@ svg {
 [hidden] {
   display: none !important;
 }
+#tooltip {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: min(300px, 100vw - 16px);
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 7px 11px;
+  border: 1px solid #ffffff38;
+  border-radius: 8px;
+  background: #171a19;
+  color: #fff;
+  box-shadow: 0 3px 12px #0002;
+  font-size: 13px;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  pointer-events: none;
+}
 header,
 #transport,
 .brand,
@@ -416,20 +435,6 @@ hr {
   background: #ffdcc7;
   color: #c44912;
 }
-#cameratag {
-  position: absolute;
-  right: 27px;
-  bottom: 20px;
-}
-#follow {
-  font-size: 12px;
-  min-height: 32px;
-  padding: 0 9px;
-  gap: 6px;
-}
-#follow svg {
-  width: 14px;
-}
 #hints {
   position: absolute;
   bottom: 22px;
@@ -513,18 +518,7 @@ hr {
   margin-right: 8px;
   height: 39px;
 }
-#pages {
-  border: 1px solid #dde1df;
-  width: 39px;
-  height: 39px;
-}
-#pages svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 2;
-}
 #pagebutton {
-  margin-left: 7px;
   font-size: 15px;
   gap: 6px;
   font-weight: 600;
@@ -818,6 +812,119 @@ input[type='range']:hover::-webkit-slider-thumb {
   padding: 9px 10px;
   font-weight: 650;
 }
+#playbackSettings {
+  --width: min(302px, 100vw - 16px);
+  inset: auto min(var(--right), 100vw - var(--width) - 8px) var(--bottom) auto;
+  margin: 0;
+  width: var(--width);
+  max-height: calc(100dvh - var(--bottom) - 8px);
+  padding: 14px 6px 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 8px 35px #0b1d1424;
+}
+#playbackSettings > div + div {
+  margin-top: 32px;
+}
+#playbackSettings h3 {
+  margin: 0 9px 6px;
+  color: #565c5a;
+  font-size: 12px;
+  font-weight: 720;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+#playbackSettings :is(label, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 20px;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+#playbackSettings label:hover {
+  background: #eef0ef;
+}
+#playbackSettings svg {
+  width: 24px;
+  height: 24px;
+}
+#playbackSettings #chooseHighlight {
+  padding-block: 11px;
+}
+#chooseHighlight small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: 16px;
+  font-weight: 600;
+  color: #565c5a;
+}
+#playbackSettings #chooseHighlight svg:last-child {
+  margin-left: auto;
+  width: 18px;
+  color: #565c5a;
+}
+#playbackSettings input {
+  flex: none;
+  margin: 0 0 0 auto;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+#playbackSettings [type='radio'] {
+  width: 19px;
+  height: 19px;
+  margin-right: 2px;
+}
+#playbackSettings label:has([type='radio']:checked) {
+  color: #c83f0c;
+  background: #fff2eb;
+}
+#playbackSettings [role='switch'] {
+  appearance: none;
+  width: 40px;
+  height: 21px;
+  border-radius: 12px;
+  background: #cdd2d0;
+  padding: 2px;
+}
+#playbackSettings [role='switch']::before {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: white;
+}
+#playbackSettings [role='switch']:checked {
+  background: var(--accent);
+}
+#playbackSettings [role='switch']:checked::before {
+  margin-left: auto;
+}
+@media (pointer: coarse) {
+  #playbackSettings :is(label, button) {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  #playbackSettings [role='switch'] {
+    appearance: auto;
+  }
+}
 dialog {
   border: none;
   border-radius: 22px;
@@ -1073,10 +1180,6 @@ kbd {
     gap: 12px;
     font-size: 11px;
   }
-  #cameratag {
-    right: 14px;
-    bottom: 13px;
-  }
   #guide {
     width: min(82vw, 490px);
     left: 14px;
@@ -1125,8 +1228,7 @@ kbd {
     top: 50px;
     gap: 12px;
   }
-  #manual,
-  #pages {
+  #manual {
     border: none;
     box-shadow: none;
     margin: 0;
@@ -1199,9 +1301,6 @@ kbd {
     white-space: normal;
     width: max-content;
   }
-  #cameratag {
-    right: 9px;
-  }
 }
 @media (max-height: 550px) {
   #orientation,
@@ -1244,10 +1343,6 @@ kbd {
   }
   #guide {
     width: min(48vw, 52vh);
-  }
-  #cameratag {
-    right: 10px;
-    bottom: 5px;
   }
   #play {
     height: 41px;
@@ -1299,8 +1394,7 @@ kbd {
   .with-manual #orientation {
     right: calc(38% + 29px);
   }
-  .with-manual .toolbar,
-  .with-manual #cameratag {
+  .with-manual .toolbar {
     right: calc(38% + 14px);
   }
   .with-manual #info {
@@ -1323,10 +1417,6 @@ kbd {
     height: 22px;
     background: var(--line);
     margin: 7px 1px;
-  }
-  #cameratag {
-    bottom: 66px;
-    right: 10px;
   }
   #parts {
     max-width: calc(100vw - 183px);
@@ -1358,11 +1448,6 @@ kbd {
   }
   .with-manual .toolbar {
     bottom: calc(38% + 4px);
-  }
-  .with-manual #cameratag {
-    bottom: calc(38% + 4px);
-    left: 12px;
-    right: auto;
   }
   .with-manual #info {
     top: 8px;
@@ -1638,7 +1723,6 @@ kbd {
   :is(
     #info,
     #hints,
-    #cameratag,
     #guide,
     #parts,
     #focus,
@@ -1832,10 +1916,13 @@ kbd {
     font-size: 11px;
   }
 }
+.reading #sound,
+.inspecting #sound,
 .reading #highlights,
 .inspecting #highlights {
   display: none;
 }
+#sound[aria-pressed='true'],
 #highlights {
   color: #c54a16;
 }
@@ -1937,10 +2024,39 @@ dialog.highlights {
 }
 @media (max-width: 680px) and (min-height: 551px) {
   #workspace:not(.with-manual) #parts {
-    max-width: calc(100vw - 220px);
+    max-width: calc(100vw - 250px);
   }
   .toolbar {
     gap: 0;
+  }
+}
+/* Keep the cube clear of the taller toolbar on short screens. */
+@media (min-width: 681px) and (min-height: 551px) and (max-height: 760px) {
+  #orientation {
+    transform: translateX(-66px);
+  }
+}
+@media (max-height: 440px) {
+  .toolbar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .toolbar hr {
+    display: none;
+  }
+  #parts {
+    max-width: min(65vw, 100vw - 112px);
+  }
+}
+@media (max-width: 410px) and (min-height: 551px) {
+  #workspace:not(.with-manual, .choosing-jeep):has(#parts:not([hidden])) .toolbar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .toolbar hr {
+    display: none;
+  }
+  #workspace:not(.with-manual) #parts {
+    max-width: calc(100vw - 145px);
   }
 }
 @media (max-width: 420px) {

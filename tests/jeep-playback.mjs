@@ -23,7 +23,7 @@ try {
       el.dispatchEvent(new Event('input'))
     }, value)
   const diagram = async (direction, expected) => {
-    await click('#modalhead button[title="' + direction + ' diagram"]')
+    await click('#modalhead button[aria-label="' + direction + ' diagram"]')
     assert.equal(await page(), expected, direction + ' diagram')
     assert.equal(await p.locator('#large').getAttribute('alt'), 'Manual page ' + expected)
   }
@@ -37,7 +37,7 @@ try {
   const emblems = []
   for (const n of [158, 175]) {
     await jump(n + 0.22)
-    const logo = p.locator('#tray button[title*="door emblem"] img')
+    const logo = p.locator('#tray button[aria-label*="door emblem"] img')
     emblems.push(await logo.getAttribute('src'))
   }
   assert.ok(emblems[0] && emblems[0] === emblems[1], 'Both door emblems face the parts camera')
@@ -82,8 +82,8 @@ try {
     await click('#back')
     if (id === 29 || id === 18) {
       await jump(339.99)
-      const decal = p.locator('#tray button[title*="Fleet number"]').first()
-      assert.match(await decal.getAttribute('title'), new RegExp('Fleet number ' + id + '$'))
+      const decal = p.locator('#tray button[aria-label*="Fleet number"]').first()
+      assert.match(await decal.getAttribute('aria-label'), new RegExp('Fleet number ' + id + '$'))
       await decal.click()
       assert.match(await p.locator('#content').innerText(), new RegExp('Part jpnumber' + id))
       await click('#close')

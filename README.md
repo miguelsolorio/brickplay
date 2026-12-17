@@ -46,7 +46,9 @@ Use the long orange timeline to jump between pages and the shorter slider to scr
 
 ![Page 291 in Brickplay with the highlighted roof accessory and its original instruction diagram side by side](docs/screenshots/manual.png)
 
-Drag to orbit, right-drag or middle-drag to pan, and scroll to zoom. On touchscreens, pan with two fingers and pinch to zoom. Press **R** to resume automatic framing.
+Drag to orbit, right-drag or middle-drag to pan, and scroll to zoom. On touchscreens, pan with two fingers and pinch to zoom. Choose **Reset view** in the toolbar or press **R** to resume automatic framing without changing your place.
+
+Brick sounds are off by default. Use the speaker in the toolbar or the **Sound** switch in playback settings to turn them on. Brickplay remembers your choice for each build.
 
 | Action | Control |
 | --- | --- |
