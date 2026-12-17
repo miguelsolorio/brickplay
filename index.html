@@ -57,7 +57,7 @@
       <div id="workspace">
         <main id="stage" aria-label="Interactive 3D model"></main>
         <section id="inspectInfo" hidden>
-          <div class="eyebrow"><span class="dot"></span>Part inspection</div>
+          <div class="eyebrow"><span class="dot"></span><span id="inspectLevel"></span></div>
           <h2 id="inspectName"></h2>
           <div id="inspectDetail"></div>
           <div id="inspectStep"></div>
@@ -165,22 +165,25 @@
       </footer>
       <section id="inspector" aria-label="Temporary part inspection" hidden>
         <div id="inspectNav">
+          <button id="inspectUp" aria-label="Back one level"><i data-i="ArrowLeft"></i></button>
           <button id="inspectPrev" aria-label="Previous part (←)"><i data-i="ChevronLeft"></i></button>
           <strong id="inspectCount" aria-live="polite"></strong>
           <button id="inspectNext" aria-label="Next part (→)"><i data-i="ChevronRight"></i></button>
         </div>
-        <div id="spreadControls">
-          <button id="assemble" aria-label="Bring the parts together">Assembled</button>
-          <input
-            id="spread"
-            aria-label="Part separation"
-            type="range"
-            min="0"
-            max="100"
-            value="88"
-          />
-          <button id="explode" aria-label="Spread the parts apart">Exploded</button>
+        <div id="inspectSliders">
+          <div id="spreadControls">
+            <button id="assemble" aria-label="Bring the parts together">Assembled</button>
+            <input id="spread" aria-label="Part separation" type="range" min="0" max="100" />
+            <button id="explode" aria-label="Spread the parts apart">Exploded</button>
+          </div>
+          <div id="rebuildControls">
+            <button id="rebuildPlay" aria-label="Play build order"><i data-i="Play"></i></button>
+            <label for="rebuild">Build order</label>
+            <input type="range" id="rebuild" min="0" step="any" value="0" />
+            <span id="rebuildCount"></span>
+          </div>
         </div>
+        <button id="inspectOpen" class="pill"><i data-i="PackageOpen"></i>Separate</button>
         <button id="solo" class="pill" aria-pressed="false">Isolate part</button>
         <button class="primary" id="leaveInspect" aria-label="Return to build (Esc)">
           <i data-i="ArrowLeft"></i>Return to build

@@ -29,6 +29,8 @@ try {
   await capture('brickplay')
   await page.mouse.click(526, 490)
   await page.waitForSelector('#inspector')
+  await page.waitForTimeout(1000)
+  await page.click('#inspectOpen')
   assert.match(await page.textContent('#inspectName'), /Tyre/)
   await page.mouse.move(1, 1)
   await page.waitForTimeout(1100)

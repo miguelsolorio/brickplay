@@ -655,14 +655,16 @@ input[type='range']:hover::-webkit-slider-thumb {
   margin: 12px 0 -6px;
   font-variant-numeric: tabular-nums;
 }
-#local {
+#local,
+#rebuild {
   height: 24px;
   flex: 1;
   min-width: 0;
   background: linear-gradient(to right, #62746b var(--pc), #e4e7e5 var(--pc)) center/100% 4px
     no-repeat;
 }
-#local::-webkit-slider-thumb {
+#local::-webkit-slider-thumb,
+#rebuild::-webkit-slider-thumb {
   width: 15px;
   height: 15px;
   background: #344e43;
@@ -1734,11 +1736,10 @@ kbd {
   display: none;
 }
 .inspecting #player {
-  visibility: hidden;
+  display: none;
 }
 #inspector {
-  position: absolute;
-  inset: auto 0 0;
+  flex: none;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -1774,6 +1775,7 @@ kbd {
   overflow-wrap: anywhere;
 }
 #inspectNav,
+#rebuildControls,
 #spreadControls {
   display: flex;
   align-items: center;
@@ -1785,9 +1787,50 @@ kbd {
   min-width: 88px;
   text-align: center;
 }
-#spreadControls {
+#inspectSliders {
   flex: 1;
+  min-width: 0;
   max-width: 570px;
+}
+#inspectUp {
+  border: 1px solid var(--line);
+  margin-right: 6px;
+}
+#inspectOpen {
+  gap: 8px;
+  background: #fff1e9;
+  color: #b73708;
+}
+#inspectOpen:hover {
+  background: #ffe5d5;
+}
+#rebuildControls {
+  font-size: 13px;
+  font-weight: 550;
+  color: #344e43;
+}
+#rebuildPlay {
+  background: #eef4f0;
+  border-radius: 50%;
+  min-width: 34px;
+  min-height: 34px;
+}
+#rebuildPlay:hover {
+  background: #dce9e1;
+}
+#rebuildPlay svg {
+  width: 15px;
+  fill: currentColor;
+}
+#rebuildCount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-width: 58px;
+  padding-right: 8px;
+}
+#rebuildControls label {
+  white-space: nowrap;
+  cursor: pointer;
 }
 #spreadControls button {
   font-size: 13px;
@@ -1813,7 +1856,7 @@ kbd {
 #inspector #leaveInspect svg {
   width: 17px;
 }
-@media (max-width: 930px) {
+@media (max-width: 1000px) {
   #inspector {
     display: grid;
     grid-template-columns: auto auto 1fr;
@@ -1821,7 +1864,7 @@ kbd {
     min-height: 118px;
     padding: 10px 14px;
   }
-  #spreadControls {
+  #inspectSliders {
     grid-column: 1/-1;
     grid-row: 1;
     max-width: none;
@@ -1855,6 +1898,15 @@ kbd {
     padding: 0;
     min-width: 30px;
   }
+  #inspectUp {
+    margin-right: 2px;
+  }
+  #inspectOpen,
+  #solo {
+    min-width: 0;
+    padding: 0 7px;
+    font-size: 13px;
+  }
   #inspectCount {
     font-size: 13px;
     min-width: 80px;
@@ -1880,9 +1932,6 @@ kbd {
   #inspectStep:before {
     content: ' · ';
   }
-  .inspecting #player {
-    min-height: 156px;
-  }
 }
 @media (max-height: 560px) {
   #inspector {
@@ -1892,6 +1941,8 @@ kbd {
     padding: 6px 8px;
   }
   #spreadControls button,
+  #rebuildControls label,
+  #inspectOpen svg,
   #leaveInspect svg {
     display: none;
   }
@@ -1902,6 +1953,14 @@ kbd {
   }
   #inspectNav {
     gap: 0;
+  }
+  #leaveInspect {
+    width: auto;
+  }
+  #rebuildCount {
+    min-width: 0;
+    padding: 0;
+    white-space: nowrap;
   }
   #inspectInfo {
     top: 9px;

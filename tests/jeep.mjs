@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { compile } from '../src/timeline.js'
+import { inspectionTree } from '../src/inspect.js'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const book = read('public/library.json').find((entry) => entry.id === '77984')
@@ -9,6 +10,18 @@ const pages = read('public/sets/77984/build.json')
 const parts = read('public/sets/77984/parts.json').items
 const data = compile(pages, '12')
 const endOf = (p) => data.ticks[data.page(p).end - 1]
+// The emblem belongs to a ten-piece panel inside the first door.
+const emblem = data.bricks.find((b) => b.n === 186)
+const door = inspectionTree(emblem, data.bricks, data)
+assert.equal(door.bricks.length, 26)
+assert.deepEqual(door.children.map((node) => node.bricks.length), [14, 10, 2])
+assert.deepEqual(door.children.flatMap((node) => node.bricks), door.bricks)
+const panel = door.children[1]
+assert.ok(panel.bricks.includes(emblem))
+assert.deepEqual(panel.children.flatMap((node) => node.bricks), panel.bricks)
+assert.ok(panel.children.every((node) => node.bricks.length === 1))
+const partial = panel.bricks.slice(0, 4)
+assert.deepEqual(inspectionTree(emblem, partial, data).bricks, partial)
 assert.equal(pages.length, 364)
 for (const [i, pg] of pages.entries()) {
   assert.equal(pg.page, i + 9)

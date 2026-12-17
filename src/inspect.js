@@ -94,6 +94,55 @@ function cluster(seed, shown, data) {
   return result
 }
 
+// A join records the complete set of bricks that moved together, including
+// any smaller assemblies already attached to it. Intersect with the current
+// view first so partial builds and alternate finishes stay local.
+export function inspectionTree(seed, shown, data) {
+  const visible = new Set(shown.filter((b) => !b.spare))
+  const joins = data.ticks
+    .filter((t) => t.join || t.event.placeFrom)
+    .map((t) => t.moving.filter((b) => visible.has(b)))
+    .filter((group) => group.length > 1)
+    .sort((a, b) => b.length - a.length)
+  const outer = joins.find((group) => group.includes(seed))
+  const bricks = outer ?? cluster(seed, shown, data).sort((a, b) => a.tick - b.tick)
+
+  function section(members) {
+    const node = { bricks: members, children: [] }
+    if (members.length === 1) return node
+    const contained = new Set(members)
+    const children = new Map()
+    for (const group of joins) {
+      if (group.length >= members.length || !group.every((b) => contained.has(b))) continue
+      children.set(group[0], group)
+      for (const b of group) contained.delete(b)
+    }
+    // Keep the runs built before and after a join together. For very large
+    // unbroken runs, split near step boundaries to keep pieces legible.
+    if (!children.size && members.length <= 24) {
+      node.children = members.map((b) => ({ bricks: [b], children: [] }))
+      return node
+    }
+    let run = []
+    function flush() {
+      if (run.length) node.children.push(section(run))
+      run = []
+    }
+    for (const b of members) {
+      if (children.has(b)) {
+        flush()
+        node.children.push(section(children.get(b)))
+      } else if (contained.has(b)) {
+        if (run.length >= 24 || (run.length >= 16 && run.at(-1).n !== b.n)) flush()
+        run.push(b)
+      }
+    }
+    flush()
+    return node
+  }
+  return section(bricks)
+}
+
 function projectBox(box, axis) {
   const size = box.getSize(vec())
   return (Math.abs(axis.x) * size.x + Math.abs(axis.y) * size.y + Math.abs(axis.z) * size.z) / 2
@@ -143,15 +192,25 @@ function layout(parts, right, up) {
 }
 
 export function inspect({ seed, shown, data, camera, controls, scene, context, notify, finish }) {
-  let needsUpdate = true
   const startEye = camera.position.clone(),
     startTarget = controls.target.clone()
-  const direction = startEye.clone().sub(startTarget).normalize()
-  const right = vec().crossVectors(camera.up, direction).normalize()
-  const up = vec().crossVectors(direction, right)
+  const originalDirection = startEye.clone().sub(startTarget).normalize()
+  const direction = originalDirection.clone()
+  const right = vec(),
+    up = vec()
   const root = new T.Group()
   const ray = new T.Raycaster()
-  const parts = cluster(seed, shown, data).map((b) => {
+  const matrix = new T.Matrix4()
+  const tree = inspectionTree(
+    seed,
+    shown.filter((b) => {
+      b.h.mesh.getMatrixAt(b.slot, matrix)
+      return matrix.determinant() !== 0
+    }),
+    data,
+  )
+  const copies = new Map()
+  for (const b of tree.bricks) {
     const mesh = new T.Mesh(b.h.g, b.h.mat.clone())
     const lines = new T.LineSegments(
       new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(b.h.edge, 3)),
@@ -161,32 +220,27 @@ export function inspect({ seed, shown, data, camera, controls, scene, context, n
     mesh.add(lines)
     root.add(mesh)
     const start = pose(b)
-    // Temporarily remove this one instance from the assembled model.
+    mesh.matrix.copy(start)
+    copies.set(b, { b, mesh, lines, start, from: vec() })
     b.h.mesh.setMatrixAt(b.slot, new T.Matrix4().makeScale(0, 0, 0))
     b.h.mesh.instanceMatrix.needsUpdate = true
-    return { b, mesh, lines, start }
-  })
+  }
   scene.add(root)
-  layout(parts, right, up)
-  let index = 0,
-    solo = false,
-    spread = 0.88,
-    targetSpread = 0.88,
-    active = true,
+  const history = []
+  let parts, index, solo, spread, targetSpread, progress, playing
+  let needsUpdate = true,
+    active = false,
+    opening = true,
     closing = false
-  let time = performance.now(),
-    last = time
-  let fromEye = startEye,
-    fromTarget = startTarget,
-    fromSpread = 0
+  let time, last, duration, fromEye, fromTarget
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const duration = reduced ? 1 : 860
   const lift = direction
     .clone()
     .multiplyScalar(Math.min(170, startEye.distanceTo(startTarget) * 0.22))
-  const center = vec()
-  let destination = vec(),
-    radius = 1
+  const center = vec(),
+    destination = vec()
+  let radius = 1
+
   function fit() {
     const bounds = new T.Box3()
     for (const part of parts) {
@@ -201,40 +255,108 @@ export function inspect({ seed, shown, data, camera, controls, scene, context, n
       height = projectBox(bounds, up)
     const distance =
       Math.max(width / (camera.aspect * 0.74), height / 0.74) / fov + projectBox(bounds, direction)
-    destination = center.clone().addScaledVector(direction, Math.max(40, distance))
+    destination.copy(center).addScaledVector(direction, Math.max(40, distance))
   }
   function home() {
     fit()
+    if (active) return
     controls.target.copy(center)
     camera.position.copy(destination)
     controls.update()
   }
   function update() {
     needsUpdate = true
-    parts.forEach(({ mesh, lines }, i) => {
+    parts.forEach(({ members }, i) => {
       const highlight = i === index && !solo && parts.length > 1
-      mesh.visible = !solo || i === index
-      mesh.material.emissive.setHex(highlight ? 0x1a0900 : 0)
-      lines.material.color.setHex(highlight ? 0xfa5c1e : 0x151915)
-      lines.material.opacity = highlight ? 0.88 : 0.32
+      for (const { mesh, lines } of members) {
+        mesh.visible = !solo || i === index
+        mesh.material.emissive.setHex(highlight ? 0x1a0900 : 0)
+        lines.material.color.setHex(highlight ? 0xfa5c1e : 0x151915)
+        lines.material.opacity = highlight ? 0.88 : 0.32
+      }
     })
-    notify({ part: parts[index].b, count: parts.length, index, solo, spread: targetSpread })
+    notify({
+      bricks: parts[index].node.bricks,
+      count: parts.length,
+      index,
+      solo,
+      spread: targetSpread,
+      depth: history.length,
+      sections: parts.some((p) => p.members.length > 1),
+      progress,
+      playing,
+    })
+  }
+  function transition(ms) {
+    fromEye = camera.position.clone()
+    fromTarget = controls.target.clone()
+    for (const { from, mesh } of copies.values()) from.setFromMatrixPosition(mesh.matrix)
+    duration = reduced ? 1 : ms
+    time = last = performance.now()
+    active = true
+    controls.enabled = false
+  }
+  function show(nodes, selected) {
+    const initial = !history.length
+    for (const { mesh } of copies.values()) mesh.visible = false
+    parts = nodes.map((node) => {
+      const box = new T.Box3()
+      for (const b of node.bricks) box.union(b.box)
+      return {
+        node,
+        members: node.bricks.map((b) => copies.get(b)),
+        b: node.bricks.length === 1 ? node.bricks[0] : { box, mid: box.getCenter(vec()) },
+        offset: vec(),
+      }
+    })
+    index = nodes.findIndex((n) => n.bricks.includes(selected))
+    playing = solo = false
+    progress = 0
+    spread = targetSpread = initial ? 0 : 1
+    direction.copy(camera.position).sub(controls.target).normalize()
+    right.crossVectors(camera.up, direction).normalize()
+    up.crossVectors(direction, right)
+    if (!initial) layout(parts, right, up)
+    fit()
+    transition(opening ? 860 : 520)
+    update()
+  }
+  function open(i, selected) {
+    if (closing || solo) return
+    const { node } = parts[i]
+    if (!node.children.length) return select(i)
+    opening = false
+    history.push(parts.map((p) => p.node))
+    show(node.children, selected ?? node.bricks[0])
   }
   function select(i) {
-    if (closing || i < 0) return
+    if (closing) return
+    playing = false
     index = (i + parts.length) % parts.length
     update()
     if (solo) home()
   }
+  function seek(value, play = false) {
+    progress = T.MathUtils.clamp(value, 0, parts.length)
+    const wasPlaying = playing
+    playing = play
+    if (progress === parts.length) playing = false
+    if (!targetSpread) spread = targetSpread = 1
+    const next = Math.max(0, Math.ceil(progress) - 1)
+    if (next !== index || !playing || !wasPlaying) {
+      index = next
+      update()
+    } else notify({ progress, playing })
+  }
   function frame(now) {
-    if (!active && !needsUpdate && spread === targetSpread) return false
+    if (!active && !needsUpdate && !playing && spread === targetSpread) return false
     needsUpdate = false
     const dt = Math.min(0.1, (now - last) / 1000)
     last = now
     const t = T.MathUtils.clamp((now - time) / duration, 0, 1)
     if (closing && t >= 1) {
       root.removeFromParent()
-      for (const { b, mesh, lines, start } of parts) {
+      for (const { b, mesh, lines, start } of copies.values()) {
         b.h.mesh.setMatrixAt(b.slot, start)
         b.h.mesh.instanceMatrix.needsUpdate = true
         mesh.material.dispose()
@@ -249,17 +371,17 @@ export function inspect({ seed, shown, data, camera, controls, scene, context, n
       finish()
       return false
     }
-    const phase = closing ? 1 - t : t
-    const pull = ease(phase / 0.42)
     if (active) {
-      const travel = closing ? ease(t / 0.78) : ease((t - 0.12) / 0.71)
+      const travel = closing ? ease(t / 0.78) : opening ? ease((t - 0.12) / 0.71) : ease(t)
       controls.target.lerpVectors(fromTarget, closing ? startTarget : center, travel)
-      // Interpolate the viewing direction separately so a rotated close-up
-      // never passes through the center of the assembly on its way back.
+      // Orbit back to the original view without going through the model.
       const axis = fromEye.clone().sub(fromTarget)
       const length = axis.length()
       axis.normalize()
-      const rotation = new T.Quaternion().setFromUnitVectors(axis, direction)
+      const rotation = new T.Quaternion().setFromUnitVectors(
+        axis,
+        closing ? originalDirection : direction,
+      )
       axis.applyQuaternion(new T.Quaternion().slerp(rotation, travel))
       const endDistance = closing
         ? startEye.distanceTo(startTarget)
@@ -268,28 +390,39 @@ export function inspect({ seed, shown, data, camera, controls, scene, context, n
         .copy(controls.target)
         .addScaledVector(axis, T.MathUtils.lerp(length, endDistance, travel))
       controls.update()
-      context(1 - ease((phase - 0.08) / 0.32))
+      if (closing) context(ease((t - 0.6) / 0.32))
+      else if (opening) context(1 - ease((t - 0.08) / 0.32))
+      else context(0)
       if (t >= 1) {
         active = false
         controls.enabled = true
       }
     }
+    const pos = vec()
+    if (closing) {
+      for (const { mesh, start, from } of copies.values()) {
+        mesh.matrix.setPosition(pos.setFromMatrixPosition(start).lerp(from, ease((1 - t) / 0.8)))
+        mesh.matrixWorldNeedsUpdate = true
+      }
+      return true
+    }
+    if (playing && !active) seek(progress + dt / 0.85, true)
     const changing = Math.abs(spread - targetSpread) > 0.001
     spread = changing && !reduced ? T.MathUtils.damp(spread, targetSpread, 19, dt) : targetSpread
-    const amount = solo ? 0 : (closing ? fromSpread : spread) * ease((phase - 0.38) / 0.62)
-    for (const { b, mesh, start, offset } of parts) {
-      mesh.matrix.copy(b.transform)
-      const p = vec()
-        .setFromMatrixPosition(start)
-        .lerp(vec().setFromMatrixPosition(b.transform), pull)
-      mesh.matrix.setPosition(p.addScaledVector(lift, pull).addScaledVector(offset, amount))
-      mesh.matrixWorldNeedsUpdate = true
+    const travel = opening ? ease(t / 0.42) : ease(t)
+    for (const [i, { members, offset }] of parts.entries()) {
+      // A subassembly moves rigidly until it is opened. During replay only
+      // the current placement moves, leaving later pieces spread out.
+      const amount = solo ? 0 : spread * (1 - ease((progress - i) / 0.8))
+      for (const { b, mesh, from } of members) {
+        pos.setFromMatrixPosition(b.transform).add(lift).addScaledVector(offset, amount)
+        mesh.matrix.copy(b.transform).setPosition(pos.lerp(from, 1 - travel))
+        mesh.matrixWorldNeedsUpdate = true
+      }
     }
     return true
   }
-  fit()
-  controls.enabled = false
-  update()
+  show([tree], seed)
   return {
     frame,
     home,
@@ -297,13 +430,33 @@ export function inspect({ seed, shown, data, camera, controls, scene, context, n
       return radius
     },
     changeSpread(x) {
-      if (!closing) targetSpread = x
+      if (closing) return
+      if (progress === parts.length) spread = 0
+      playing = false
+      progress = 0
+      targetSpread = x
+      update()
+    },
+    play() {
+      if (closing || solo || parts.length < 2) return
+      last = performance.now()
+      seek(progress === parts.length ? 0 : progress, !playing)
+    },
+    scrub(value) {
+      if (!closing) seek(value)
+    },
+    open() {
+      open(index, history.length ? undefined : seed)
+    },
+    back() {
+      if (!closing && history.length) show(history.pop(), parts[index].node.bricks[0])
     },
     shift(d) {
-      select(index + d + parts.length)
+      select(index + d)
     },
     toggle() {
       if (closing || parts.length === 1) return
+      playing = false
       solo = !solo
       update()
       home()
@@ -318,20 +471,25 @@ export function inspect({ seed, shown, data, camera, controls, scene, context, n
         ),
         camera,
       )
-      const hit = ray.intersectObjects(root.children, false)[0]
-      if (hit) select(root.children.indexOf(hit.object))
+      const hit = ray.intersectObjects(
+        root.children.filter((m) => m.visible),
+        false,
+      )[0]
+      if (!hit) return
+      for (const [i, part] of parts.entries()) {
+        const selected = part.members.find((m) => m.mesh === hit.object)
+        if (selected) return open(i, selected.b)
+      }
     },
     close() {
       if (closing) return
-      fromEye = camera.position.clone()
-      fromTarget = controls.target.clone()
-      fromSpread = solo ? 0 : spread
-      const elapsed = performance.now() - time
-      time = performance.now() - (active ? Math.max(0, duration - elapsed) : 0)
-      closing = active = true
-      controls.enabled = false
-      solo = false
-      for (const part of parts) part.mesh.visible = true
+      playing = false
+      closing = true
+      transition(860)
+      for (const { mesh, from, b } of copies.values()) {
+        if (!mesh.visible) from.setFromMatrixPosition(b.transform).add(lift)
+        mesh.visible = true
+      }
     },
   }
 }

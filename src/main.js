@@ -922,12 +922,15 @@ function initPlaybackSettings() {
   window.addEventListener('resize', () => panel.hidePopover())
 }
 function help() {
+  const inspectHelp =
+    '<p>Click a brick to lift out its section. Click again to separate it, then open smaller sections or select a part. Play or scrub Build order to put the pieces back together. Esc returns to the paused build.</p>'
   if (manualURL)
     return modal(
       'Using Brickplay',
       'small',
       '<p>Press Space to play or pause. Use the arrows to move one brick at a time, Shift with an arrow to change pages and G to browse pages.</p>' +
-        '<p>Drag to orbit, scroll or pinch to zoom and press R to reset the view. Select a brick to inspect it. Use V to switch between the finished model and your build.</p>' +
+        '<p>Drag to orbit, scroll or pinch to zoom and press R to reset the view. Use V to switch between the finished model and your build.</p>' +
+        inspectHelp +
         '<p>Brickplay is an independent viewer. Models and placement sequences are approximate. Press M to open the <a href="' +
         manualURL +
         '" target="_blank" rel="noopener">original instructions</a> in a new tab.</p><p><a href="' +
@@ -950,12 +953,15 @@ function help() {
                 asset('/credits.txt') +
                 '" target="_blank">LDraw credits</a>'
               : 'The 3D order comes from the imported model. Compare each step with the original diagram using M. Right-drag to pan.') +
-        '</p>',
+        '</p>' +
+        (reading ? '' : inspectHelp),
     )
   modal(
     'Using Brickplay',
     'small',
-    '<p>Play starts on page 12. Use the long timeline to jump between pages. The short one scrubs through the moves on this page.</p><p>Click a brick to inspect the parts around it. Adjust the separation or isolate a part. Esc returns to the paused build.</p><p>Drag to orbit, right-drag to pan, and scroll to zoom. On touchscreens, use two fingers to pan and pinch. Select Reset view or press R to resume automatic framing.</p>' +
+    '<p>Play starts on page 12. Use the long timeline to jump between pages. The short one scrubs through the moves on this page.</p>' +
+      inspectHelp +
+      '<p>Drag to orbit, right-drag to pan, and scroll to zoom. On touchscreens, use two fingers to pan and pinch. Select Reset view or press R to resume automatic framing.</p>' +
       [
         ['Play or pause', 'Space'],
         ['Pause immediately', 'Esc'],
@@ -1047,19 +1053,44 @@ function initInspection() {
     spread.style.setProperty('--spread', spread.value + '%')
     spread.setAttribute('aria-valuetext', spread.value + '% exploded')
   }
-  function describe({ part, count, index, solo, spread }) {
-    $('inspectName').textContent = part.name
-    $('inspectDetail').textContent = [part.paint, 'Part ' + part.id.replace(/@|\.dat/g, '')]
-      .filter(Boolean)
-      .join(' · ')
-    $('inspectStep').textContent = 'Page ' + part.p + (part.n ? ' · Step ' + part.n : '')
-    $('inspectCount').textContent = 'Part ' + (index + 1) + ' of ' + count
+  const rebuild = $('rebuild')
+  function describe({ bricks, count, index, solo, spread, depth, sections, progress, playing }) {
+    if (count) rebuild.max = count
+    rebuild.value = progress
+    rebuild.style.setProperty('--pc', (progress / rebuild.max) * 100 + '%')
+    const placed = Math.floor(progress)
+    $('rebuildCount').textContent = placed + ' / ' + rebuild.max
+    rebuild.setAttribute('aria-valuetext', placed + ' of ' + rebuild.max + ' placed')
+    if (!bricks) return
+    const part = bricks[0],
+      end = bricks.at(-1)
+    const group = bricks.length > 1
+    $('inspectLevel').textContent =
+      (group ? 'Section' : 'Part') + ' inspection · Level ' + (depth + 1)
+    $('inspectName').textContent = group ? bricks.length + ' pieces' : part.name
+    $('inspectDetail').textContent = group
+      ? 'Click the section to separate it'
+      : [part.paint, 'Part ' + part.id.replace(/@|\.dat/g, '')].filter(Boolean).join(' · ')
+    $('inspectStep').textContent =
+      (part.p === end.p ? 'Page ' + part.p : 'Pages ' + part.p + '–' + end.p) +
+      (part.n && end.n
+        ? part.n === end.n
+          ? ' · Step ' + part.n
+          : ' · Steps ' + part.n + '–' + end.n
+        : '')
+    const unit = sections ? 'Section' : 'Part'
+    $('inspectCount').textContent = unit + ' ' + (index + 1) + ' of ' + count
+    $('inspectPrev').setAttribute('aria-label', 'Previous ' + unit.toLowerCase() + ' (←)')
+    $('inspectNext').setAttribute('aria-label', 'Next ' + unit.toLowerCase() + ' (→)')
+    $('rebuildPlay').innerHTML = icon(playing ? 'Pause' : 'Play')
+    $('rebuildPlay').setAttribute('aria-label', playing ? 'Pause build order' : 'Play build order')
     $('solo').textContent = solo ? 'Show group' : 'Isolate part'
     $('solo').setAttribute('aria-pressed', String(solo))
-    visible('spreadControls', !solo && count > 1)
-    visible('solo', count > 1)
-    $('inspectPrev').disabled = $('inspectNext').disabled = count < 2
-    showSpread(spread * 100)
+    visible('inspectNav', count > 1)
+    visible('inspectSliders', !solo && count > 1)
+    visible('inspectOpen', group && !solo)
+    visible('solo', solo || (!group && count > 1))
+    showSpread(progress === count ? 0 : spread * 100)
   }
   view.onPick((part) => {
     if (inspection) return
@@ -1095,15 +1126,15 @@ function initInspection() {
   })
   click('inspectPrev', () => inspection?.shift(-1))
   click('inspectNext', () => inspection?.shift(1))
+  click('inspectOpen', () => inspection?.open())
+  click('inspectUp', () => inspection?.back())
+  click('rebuildPlay', () => inspection?.play())
+  rebuild.oninput = () => inspection?.scrub(+rebuild.value)
   click('solo', () => inspection?.toggle())
   click('leaveInspect', () => inspection?.close())
-  const separate = (n) => {
-    showSpread(n)
-    inspection?.changeSpread(+spread.value / 100)
-  }
-  click('assemble', () => separate(0))
-  click('explode', () => separate(100))
-  spread.oninput = () => separate(spread.value)
+  click('assemble', () => inspection?.changeSpread(0))
+  click('explode', () => inspection?.changeSpread(1))
+  spread.oninput = () => inspection?.changeSpread(+spread.value / 100)
 }
 function initUI() {
   if (reading) {
@@ -1290,9 +1321,19 @@ function initUI() {
         e.preventDefault()
         inspection.close()
       }
-      if (e.target !== $('spread') && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      if (e.target === $('rebuild') && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault()
+        const value = +e.target.value
+        inspection.scrub(
+          e.key === 'ArrowLeft' ? Math.max(0, Math.ceil(value) - 1) : Math.floor(value) + 1,
+        )
+      } else if (e.target !== $('spread') && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
         e.preventDefault()
         inspection.shift(e.key === 'ArrowLeft' ? -1 : 1)
+      }
+      if (e.code === 'Space' && !e.target.closest('button')) {
+        e.preventDefault()
+        if (!e.repeat) inspection.play()
       }
       if (e.key.toLowerCase() === 'r') view.reset()
       if (e.key.toLowerCase() === 'f') $('fullscreen').click()

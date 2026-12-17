@@ -69,11 +69,13 @@ Brick sounds are off by default. Use the speaker in the toolbar or the **Sound**
 
 ### Inspect a connection
 
-Click or tap a brick to pause and pull out nearby parts. Move the slider from **Assembled** to **Exploded**, select another piece with the arrow keys, or choose **Isolate part**. Press **Esc** to return to the paused build with your original camera position.
+Click or tap a brick to lift out its section intact. Click the section again or choose **Separate** to see how it fits together. Open a smaller section the same way. The back arrow takes you up one level. Press **Esc** to return to the paused build with your original camera position.
+
+Play or scrub **Build order** to reassemble the current section. With the scrubber focused, use the left and right arrows to step through placements. You can also adjust the separation from **Assembled** to **Exploded** or select a brick and choose **Isolate part**.
 
 ![Part inspection in Brickplay with the tire separated from the wheel rim](docs/screenshots/inspection.png)
 
-The inspection group uses the current step, subassembly and nearby bounding boxes. It can differ from the printed assembly.
+Inspection follows the model’s recorded assemblies and placement order. Large sections may be split by build step. Where assembly information is missing, Brickplay estimates groups from the current step and nearby pieces. These groups and the animated paths can differ from the printed instructions.
 
 ### Find the current brick
 
