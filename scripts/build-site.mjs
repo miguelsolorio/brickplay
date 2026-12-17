@@ -11,9 +11,32 @@ const books = ids.map((id) => {
   return { ...book, externalManual: true }
 })
 const outDir = 'dist/site'
+const measurementId = 'G-PDB3DT24E5'
 await build({
   base: 'https://miguelsolorio.com/projects/brickplay/',
   build: { outDir, emptyOutDir: true, copyPublicDir: false },
+  plugins: [
+    {
+      name: 'google-analytics',
+      transformIndexHtml() {
+        return [
+          {
+            tag: 'script',
+            attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${measurementId}` },
+            injectTo: 'head',
+          },
+          {
+            tag: 'script',
+            children: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${measurementId}');`,
+            injectTo: 'head',
+          },
+        ]
+      },
+    },
+  ],
 })
 
 function publish(file) {
