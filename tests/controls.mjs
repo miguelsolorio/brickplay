@@ -15,6 +15,16 @@ page.on('console', (e) => {
 page.on('pageerror', console.error)
 const url = process.env.APP_URL || 'http://localhost:5173'
 if (url.startsWith('file:')) await page.context().setOffline(true)
+await page.addInitScript(() => {
+  window.snaps = 0
+  const start = AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start = function (...args) {
+    if (this.buffer.getChannelData(0).some((v) => Math.abs(v) > 0.01)) window.snaps++
+    return start.apply(this, args)
+  }
+})
+const snaps = () => page.evaluate(() => window.snaps)
+const sound = page.getByRole('button', { name: 'Brick sounds' })
 await page.goto(url)
 const ready = () => page.waitForSelector('#loading', { state: 'hidden' })
 const press = (k) => page.locator('#' + k).click()
@@ -30,9 +40,27 @@ const jump = async (n) => {
   await page.waitForTimeout(180)
 }
 await ready()
+assert.equal(await page.locator('#player #manual + #pages').count(), 1)
+assert.equal(await page.locator('#player #sound').count(), 0)
 await shot('home')
+await press('fwd')
+assert.equal(await snaps(), 1)
+await press('rew')
+assert.equal(await snaps(), 1)
+await press('settings')
+assert.equal(await sound.getAttribute('aria-pressed'), 'true')
+await sound.click()
+await page.reload()
+await ready()
+await press('fwd')
+assert.equal(await snaps(), 0)
+await press('settings')
+assert.equal(await sound.getAttribute('aria-pressed'), 'false')
+await sound.click()
+assert.equal(await snaps(), 1)
+await press('stop')
 await press('play')
-await page.waitForTimeout(1500)
+await page.waitForFunction(() => window.snaps > 1)
 await press('play')
 assert((await read()).position > 0)
 await shot('start')

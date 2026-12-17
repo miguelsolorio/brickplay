@@ -1,41 +1,118 @@
 import { asset } from './assets'
+import { setURL } from './routes'
 
-export function libraryButton(books, book, open) {
+function cover(entry) {
+  const root = entry.id === '10317' ? '' : '/sets/' + entry.id
+  return asset(root + '/thumb/' + (entry.cover ?? entry.first) + '.webp', true)
+}
+
+export function libraryButton(books, book, onOpen) {
   const button = document.getElementById('library')
-  button.onclick = () => {
-    open('Build library', 'small', '<div id="books"></div>')
-    for (const entry of books) {
-      const link = document.createElement('a')
-      const url = new URL(location.href)
-      url.search = ''
-      if (entry.id !== '10317') url.searchParams.set('set', entry.id)
-      link.href = url.href
-      link.classList.toggle('current', entry.id === book.id)
-      const img = new Image()
-      img.src = asset(
-        (entry.id === '10317' ? '' : '/sets/' + entry.id) +
-          '/thumb/' +
-          (entry.cover ?? entry.first) +
-          '.webp',
-        true,
-      )
-      const name = document.createElement('strong')
-      name.textContent = entry.title
-      const detail = document.createElement('small')
-      detail.textContent =
-        (entry.mode === '3d'
-          ? '3D playback'
-          : entry.guided
-            ? entry.books + ' books · Guided steps'
-            : 'Diagrams only') +
-        ' · ' +
-        (entry.last - entry.first + 1) +
-        ' pages'
-      name.append(detail)
-      link.append(img, name)
-      document.getElementById('books').append(link)
-    }
+  button.querySelector('img').src = cover(book)
+  button.querySelector('.badge').textContent = book.id
+  button.setAttribute('aria-label', book.title + ' ' + book.id + ' · Build library')
+  const title = document.getElementById('buildTitle')
+  title.textContent = book.title
+  if (book.shortTitle && book.title.endsWith(book.shortTitle)) {
+    const prefix = document.createElement('span')
+    prefix.textContent = book.title.slice(0, -book.shortTitle.length)
+    title.replaceChildren(prefix, book.shortTitle)
   }
+  const picker = document.getElementById('buildPicker')
+  const list = document.getElementById('books')
+  const search = document.querySelector('#buildSearch input')
+  const empty = document.getElementById('noBuilds')
+  const searchable = books.length > 10
+  document.getElementById('buildSearch').hidden = !searchable
+  search.autofocus = searchable
+
+  function buildLink(entry) {
+    const link = document.createElement('a')
+    link.href = setURL(location.href, entry.id).href
+    if (entry.id === book.id) {
+      link.className = 'current'
+      link.setAttribute('aria-current', 'page')
+      link.onclick = () => picker.hidePopover()
+    }
+    const img = new Image()
+    img.alt = ''
+    img.loading = 'lazy'
+    img.src = cover(entry)
+    const name = document.createElement('strong')
+    name.textContent = entry.title
+    const detail = document.createElement('small')
+    detail.textContent =
+      entry.id +
+      ' · ' +
+      (entry.mode === '3d'
+        ? '3D playback'
+        : entry.guided
+          ? entry.books + ' books · Guided steps'
+          : 'Diagrams only') +
+      ' · ' +
+      (entry.last - entry.first + 1) +
+      ' pages'
+    name.append(detail)
+    link.append(img, name)
+    return link
+  }
+
+  let links
+  function filter() {
+    links ??= books.map(buildLink)
+    const query = search.value.trim().toLowerCase()
+    const matches = links.filter((_, i) =>
+      (books[i].title + ' ' + books[i].id).toLowerCase().includes(query),
+    )
+    list.replaceChildren(...matches)
+    list.scrollTop = 0
+    empty.hidden = matches.length > 0
+  }
+
+  function position() {
+    const rect = button.getBoundingClientRect()
+    picker.style.setProperty('--left', rect.left + 'px')
+    picker.style.setProperty('--top', rect.bottom + 6 + 'px')
+  }
+  picker.onbeforetoggle = (event) => {
+    const opening = event.newState === 'open'
+    button.setAttribute('aria-expanded', String(opening))
+    if (!opening) return
+    onOpen()
+    position()
+    search.value = ''
+    filter()
+  }
+  window.addEventListener('resize', () => {
+    if (picker.matches(':popover-open')) position()
+  })
+  document.addEventListener('focusin', ({ target }) => {
+    if (picker.matches(':popover-open') && !picker.contains(target) && target !== button)
+      picker.hidePopover()
+  })
+  search.oninput = filter
+  function navigate(event) {
+    if (event.isComposing || !picker.matches(':popover-open')) return
+    const { key, target } = event
+    if (key === 'Escape') {
+      event.preventDefault()
+      picker.hidePopover()
+      button.focus()
+      return
+    }
+    if (key === 'Enter' && target === search) {
+      event.preventDefault()
+      list.firstElementChild?.click()
+      return
+    }
+    if (key !== 'ArrowDown' && key !== 'ArrowUp') return
+    event.preventDefault()
+    const link = target.closest('a')
+    if (key === 'ArrowDown') (link?.nextElementSibling || list.firstElementChild)?.focus()
+    else if (link === list.firstElementChild && searchable) search.focus()
+    else (link?.previousElementSibling || list.lastElementChild)?.focus()
+  }
+  button.onkeydown = picker.onkeydown = navigate
 }
 
 export function reader(stage, changed) {

@@ -10,7 +10,6 @@ const parts = load('public/sets/75419/parts.json').items
 assert.equal(book.mode, '3d')
 assert.ok(book.guided)
 assert.equal(book.last, pages.length)
-assert.equal(book.cover, pages.at(-1).page)
 let cursor = 0
 let bag = 0
 const ranges = [

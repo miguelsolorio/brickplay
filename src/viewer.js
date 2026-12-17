@@ -1,4 +1,5 @@
 import { createHighlights } from './highlights'
+import { placementTime } from './timeline'
 import { inspect, pickPart } from './inspect'
 import { fetchAsset, loadJSON } from './assets'
 import * as T from 'three'
@@ -377,7 +378,7 @@ export async function viewer(container, data, changed) {
   const highlights = createHighlights(renderer, scene, camera, ao)
   let style = 0
   function activeParts() {
-    if (preview || !current || (current.event.remove && lastTime >= 0.82)) return []
+    if (preview || !current || (current.event.remove && lastTime >= placementTime)) return []
     return current.moving
   }
   function highlightSamples() {
@@ -679,7 +680,7 @@ export async function viewer(container, data, changed) {
       highlights.pulse()
       return
     }
-    const a = clamp((fraction - 0.04) / 0.78)
+    const a = clamp((fraction - 0.04) / (placementTime - 0.04))
     const amount = t.event.remove ? a * a : Math.pow(1 - a, 3)
     if (lastTime !== fraction) {
       for (const b of t.moving) {

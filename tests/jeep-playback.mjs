@@ -1,9 +1,8 @@
 import { chromium } from 'playwright'
+import { setURL } from '../src/routes.js'
 import assert from 'node:assert/strict'
 
-const url = new URL(process.env.APP_URL || 'http://localhost:5173/')
-url.searchParams.set('set', '77984')
-url.searchParams.set('view', 'finished')
+const url = setURL(process.env.APP_URL || 'http://localhost:5173/', '77984', { finished: true })
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
 try {
   const p = await browser.newPage({ viewport: { width: 1360, height: 860 } })

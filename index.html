@@ -4,8 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#eff1f0" />
-    <link rel="icon" href="/mark.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <title>Brickplay</title>
+    <meta name="description" content="Follow LEGO building instructions in 3D. Play one brick at a time, rotate the model and inspect how pieces fit together." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Brickplay — Interactive 3D building instructions" />
+    <meta property="og:description" content="Play one brick at a time, rotate the model and inspect how pieces fit together." />
+    <meta property="og:image" content="/brickplay-social.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Brickplay’s orange play brick beside a green brick-built Defender with a loaded roof rack." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/brickplay-social.jpg" />
   </head>
   <body>
     <header>
@@ -13,14 +25,30 @@
         <img src="/mark.svg" alt="" />Brickplay
       </button>
       <span class="divider"></span>
-      <h1>Land Rover Classic Defender 90</h1>
-      <span class="badge">10317</span
-      ><button id="library" title="Build library"><i data-i="Library"></i></button>
+      <h1>
+        <button id="library" title="Build library" popovertarget="buildPicker" disabled>
+          <img alt="" />
+          <span id="buildTitle"></span>
+          <span class="badge"></span>
+          <i data-i="ChevronDown"></i>
+        </button>
+      </h1>
+      <nav id="buildPicker" class="panel" popover aria-label="Build library">
+        <label id="buildSearch" hidden>
+          <i data-i="Search"></i>
+          <input
+            type="search"
+            placeholder="Search by name or set number"
+            aria-label="Search builds"
+            aria-controls="books"
+            autocomplete="off"
+          />
+        </label>
+        <div id="books"></div>
+        <p id="noBuilds" role="status" hidden>No matching builds</p>
+      </nav>
       <div class="grow"></div>
       <button id="back" class="pill" aria-keyshortcuts="V" hidden></button>
-      <button id="manual" class="pill" title="Show original manual (M)">
-        <i data-i="BookOpen"></i><span>Manual</span>
-      </button>
       <span class="divider"></span>
       <button id="help" title="Help and shortcuts"><i data-i="CircleHelp"></i></button>
       <button id="fullscreen" title="Full screen (F)"><i data-i="Maximize"></i></button>
@@ -81,6 +109,9 @@
       <footer class="panel" id="player">
         <div class="playerrow">
           <div class="left">
+            <button id="manual" class="pill" title="Original manual (M)" aria-keyshortcuts="M">
+              <i data-i="BookOpen"></i><span>Manual</span>
+            </button>
             <button id="pages" title="Browse pages (G)"><i data-i="LayoutGrid"></i></button>
             <button id="pagebutton" title="Jump to page">
               <span>Page <strong id="page">12</strong> <em>/ 306</em></span
@@ -104,7 +135,6 @@
               <span id="rate">1×</span><i data-i="ChevronDown"></i>
             </button>
             <span class="divider"></span>
-            <button id="sound" title="Toggle brick sounds"></button>
             <button id="settings" title="Playback settings"><i data-i="Settings2"></i></button>
           </div>
         </div>

@@ -17,6 +17,19 @@ Open the local URL printed by Vite. The included Land Rover Classic Defender 90 
 
 For offline use, run `npm run offline` and open **`output/Brickplay.html`** in a browser. The file includes the player, installed models and diagrams. Rebuild it after changing the library. Bookmarks are stored per set in the browser. The dev server and offline file have separate bookmarks.
 
+For a hosted build, run `npm run build -- --base https://example.com/` using your site's public URL in place of the example. Vite will include the full image URL in social previews. Configure your host to serve `/index.html` for `/set/*` so direct links and refreshes work. Vite's dev and preview servers already do this.
+
+### Link to a build
+
+| Path | Opens |
+| --- | --- |
+| `/set/77984` | Jeep Wrangler at your saved position |
+| `/set/77984/page/90` | Page 90 of the Jeep instructions |
+| `/set/77984/finished` | The finished Jeep |
+| `/set/77984/page/90/highlights` | Highlight comparison on page 90 |
+
+The offline player uses the same paths after a `#`, as in `Brickplay.html#/set/77984/page/90`. Older links with query parameters still work.
+
 ## Follow the build
 
 Use the long orange timeline to jump between pages and the shorter slider to scrub through the current page. Playback runs from **0.25× to 20×**. Settings can pause after each step or page. At 8× or faster, pause to inspect the parts tray.
@@ -40,7 +53,7 @@ Drag to orbit, right-drag or middle-drag to pan, and scroll to zoom. On touchscr
 | Switch between the finished model and your build | V |
 | Toggle full screen | F |
 
-**Finished model** returns to the opening view. **Back to build** restores your page, camera, progress and diagram. Use the library icon beside the set number to switch builds.
+**Finished model** returns to the opening view. **Back to build** restores your page, camera, progress and diagram. Select the model thumbnail or build name in the header to switch builds. When you have more than 10 builds, you can search the dropdown by name or set number.
 
 ### Inspect a connection
 
@@ -85,7 +98,7 @@ npm run offline
 node skills/brickplay-import/scripts/verify.mjs model-one
 ```
 
-Open `/?set=model-one` on the dev server or choose **Model One** in the library. Imports stay local in `public/sets/` and update [the catalog](public/library.json). Review private manuals and model licenses before sharing a checkout or offline build.
+Open `/set/model-one` on the dev server or choose **Model One** in the library. Imports stay local in `public/sets/` and update [the catalog](public/library.json). Review private manuals and model licenses before sharing a checkout or offline build.
 
 - The importer can discover a matching MPD or LDR alongside the PDF or under `data/` using the set ID. For missing parts, pass `--ldraw "/path/to/complete.zip"` with an archive containing an `ldraw/` directory.
 - The text scanner expects 26 pt step numbers and 8 pt quantities. Adjust `--step-size` and `--qty-size` to match the manual. The automatic check compares printed quantities with flattened model counts. Placement and order still need visual review.
@@ -114,7 +127,7 @@ The precomputed player assets are included. Run browser checks with Chrome insta
 | `npm run offline` then `npm run screenshots` | Build the offline library and refresh the four README screenshots |
 | `npm run demo` | Record a silent 30-second H.264 demo in `output/Brickplay-30s.mp4` using the Python environment and local player |
 
-For an importer test, run `.venv/bin/python tests/import.py` after building the site. Serve `tmp/import-test` on localhost port 5196 and run `node tests/library.mjs` to check library switching.
+For an importer test, run `.venv/bin/python tests/import.py` after building the site. Serve the test library with `npm run preview -- --outDir tmp/import-test --port 5196` and run `node tests/library.mjs` to check direct links and library switching.
 
 ### Reproduce the Defender review
 

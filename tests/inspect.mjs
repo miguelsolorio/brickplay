@@ -1,11 +1,12 @@
 import { chromium } from 'playwright'
+import { setURL } from '../src/routes.js'
 import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
 mkdirSync('tmp', { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
 const url = process.env.APP_URL || 'http://localhost:5173/'
 const errors = []
-async function load(viewport, query = '', touch = false) {
+async function load(viewport, page, touch = false) {
   const p = await browser.newPage({ viewport, hasTouch: touch })
   p.on('pageerror', (e) => errors.push(e.message))
   p.on('console', (e) => {
@@ -13,7 +14,7 @@ async function load(viewport, query = '', touch = false) {
   })
   if (url.startsWith('file:')) await p.context().setOffline(true)
   p.setDefaultTimeout(6000)
-  await p.goto(url + query)
+  await p.goto(page ? setURL(url, '10317', { page }).href : url)
   await p.waitForSelector('#loading', { state: 'hidden' })
   return p
 }
@@ -87,7 +88,7 @@ try {
   assert.equal(await hash(p), original)
   console.log('Wheel, isolation, separation, selection and exact preview restoration pass')
   await p.close()
-  const q = await load({ width: 1200, height: 800 }, '?page=231')
+  const q = await load({ width: 1200, height: 800 }, 231)
   await drag(q)
   assert(!(await q.isVisible('#inspector')))
   await drag(q, 'right')
@@ -123,7 +124,7 @@ try {
   assert(await q.isVisible('#guide'))
   console.log('Held view, paused playback and manual restoration pass')
   await q.close()
-  const m = await load({ width: 390, height: 844 }, '', true)
+  const m = await load({ width: 390, height: 844 }, undefined, true)
   await pick(m, true)
   await pause(m)
   await m.screenshot({ path: 'tmp/inspect-mobile.png' })

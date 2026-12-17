@@ -2,6 +2,13 @@ import { readFileSync, existsSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { compile } from '../src/timeline.js'
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'))
+const library = json('public/library.json')
+for (const id of ['10317', '77984', '75419']) {
+  const book = library.find((entry) => entry.id === id)
+  assert.equal(book.cover, 'finished')
+  const root = id === '10317' ? 'public' : 'public/sets/' + id
+  assert(existsSync(root + '/thumb/' + book.cover + '.webp'), book.title)
+}
 const d = compile(json('public/build.json'))
 const parts = json('public/parts.json')
 assert.equal(d.pages.length, 295)

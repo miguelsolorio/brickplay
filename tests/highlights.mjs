@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { setURL } from '../src/routes.js'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 
@@ -23,7 +24,7 @@ try {
           .evaluate((c) => c.toDataURL()),
       )
       .digest('hex')
-  await p.goto(url + '?page=90&highlights=1')
+  await p.goto(setURL(url, '10317', { page: 90, highlights: true }).href)
   await p.waitForSelector('#highlightGrid canvas')
   p.setDefaultTimeout(7000)
   assert.equal(await choices.count(), 11)

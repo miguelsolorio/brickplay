@@ -1,5 +1,6 @@
 import { highlightStyles } from './highlights'
 import { libraryButton, reader } from './books'
+import { readRoute, setURL } from './routes'
 import { asset, loadJSON, selectBook } from './assets'
 import './style.css'
 import {
@@ -28,18 +29,17 @@ import {
   SkipForward,
   Play,
   Square,
-  Library,
+  Search,
   Pause,
   RotateCcw,
   Settings2,
   Check,
-  Volume2,
-  VolumeX,
   Box,
   ArrowLeft,
   PackageOpen,
 } from 'lucide'
-import { compile } from './timeline'
+import { compile, placementTime } from './timeline'
+import { enableAudio, playSnap } from './brick-sound'
 import { viewer, thumbnailer } from './viewer'
 
 const icons = {
@@ -67,13 +67,11 @@ const icons = {
   SkipForward,
   Play,
   Square,
-  Library,
+  Search,
   Pause,
   RotateCcw,
   Settings2,
   Check,
-  Volume2,
-  VolumeX,
   Box,
   ArrowLeft,
   PackageOpen,
@@ -118,8 +116,12 @@ async function loadLibrary() {
     }
   }
 }
+if (location.protocol === 'file:') {
+  window.addEventListener('hashchange', () => location.reload())
+}
 const books = await loadLibrary()
-const book = books.find((x) => x.id === new URLSearchParams(location.search).get('set')) || books[0]
+const route = readRoute(new URL(location.href))
+const book = books.find((x) => x.id === route.id) || books[0]
 const { first, last } = book,
   pageCount = last - first + 1,
   defender = book.id === '10317',
@@ -128,14 +130,11 @@ const guided = book.guided
 selectBook(book.id)
 document.body.classList.toggle('reading', reading)
 document.body.classList.toggle('guided', !!guided)
-const heading = document.querySelector('h1')
-heading.textContent = book.title
-if (defender) {
-  heading.classList.add('defender')
-  heading.innerHTML = '<span>Land Rover Classic </span>Defender 90'
-}
+libraryButton(books, book, () => {
+  hideMenu()
+  setPlaying(false)
+})
 document.title = 'Brickplay · ' + book.title
-document.querySelector('.badge').textContent = book.id
 document.querySelector('#pagebutton em').textContent = '/ ' + last
 $('timeline').min = first
 $('timeline').max = last + 1
@@ -146,7 +145,7 @@ try {
 } catch {}
 let {
   rate = 1,
-  sound = false,
+  sound = true,
   stopAt = 'finish',
   highlight = true,
   highlightStyle = 0,
@@ -172,7 +171,6 @@ let pageSelected = false,
   previewTick,
   menuButton,
   lastFrame = 0,
-  audio,
   saveTimer
 // The Wrangler has a shared chassis, alternative finishes and a shared display.
 const editions = book.id === '77984' ? book.editions : null
@@ -241,30 +239,17 @@ function toast(s) {
   clearTimeout(timer)
   timer = setTimeout(() => visible('note', false), 2000)
 }
-function snapSound() {
-  if (!sound || !audio || rate > 4) return
-  const t = audio.currentTime
-  for (const [delay, freq, gain] of [
-    [0, 1280, 0.045],
-    [0.022, 810, 0.06],
-  ]) {
-    const o = audio.createOscillator(),
-      g = audio.createGain()
-    o.type = 'triangle'
-    o.frequency.setValueAtTime(freq, t + delay)
-    o.frequency.exponentialRampToValueAtTime(freq * 0.48, t + delay + 0.032)
-    g.gain.setValueAtTime(gain, t + delay)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.048)
-    o.connect(g).connect(audio.destination)
-    o.start(t + delay)
-    o.stop(t + delay + 0.05)
-  }
-}
-function enableAudio() {
-  if (sound && window.AudioContext) {
-    audio ??= new AudioContext()
-    audio.resume()
-  }
+function placesBrick(move, from, to) {
+  const landing = move.index + placementTime
+  return (
+    sound &&
+    !reading &&
+    from < landing &&
+    to >= landing &&
+    move.moving.length > 0 &&
+    !move.event.remove &&
+    !move.event.check
+  )
 }
 function isEnd(t) {
   return Object.hasOwn(variants, t.pg.page) && t.index === t.pg.end - 1
@@ -288,12 +273,8 @@ function playerUI() {
             : 'Play (Space)',
   )
   $('rate').textContent = rate + '×'
-  if ($('sound').dataset.sound !== String(sound)) {
-    $('sound').dataset.sound = String(sound)
-    $('sound').innerHTML = icon(sound ? 'Volume2' : 'VolumeX')
-  }
-  label('sound', sound ? 'Mute brick sounds' : 'Enable brick sounds')
   $('manual').classList.toggle('active', manual)
+  $('manual').setAttribute('aria-pressed', manual)
   $('prev').disabled = page.page === first
   $('next').disabled = page.page === last
   $('rew').disabled = reading ? tick.index === 0 : position <= 0.001
@@ -303,7 +284,7 @@ function setPlaying(value) {
   playing = value
   lastFrame = 0
   if (playing) {
-    enableAudio()
+    if (sound && !reading) enableAudio()
     if (rate >= 8 && !manual && !reading) tray()
   } else if (!overview && !manual) tray()
   playerUI()
@@ -603,23 +584,28 @@ function play() {
 }
 function advance(delta) {
   if (reading) return seek(clamp(tick.index + delta, 0, data.ticks.length - 1) + 0.001)
-  if (editions && delta > 0 && position >= page.end && routePage(page.page, 1) !== page.page + 1)
-    return seek(data.page(routePage(page.page, 1)).start + 1)
-  if (
-    editions &&
-    delta < 0 &&
-    position <= page.start + 1 &&
-    routePage(page.page, -1) !== page.page - 1
-  )
+  if (delta > 0) {
+    const from = position
+    const nextPage = routePage(page.page, 1)
+    if (editions && position >= page.end && nextPage !== page.page + 1)
+      seek(data.page(nextPage).start + 1)
+    else seek(Math.floor(position + 0.00001) + 1)
+    if (placesBrick(tick, from, position)) {
+      enableAudio()
+      playSnap()
+    }
+    return
+  }
+  if (editions && position <= page.start + 1 && routePage(page.page, -1) !== page.page - 1)
     return go(routePage(page.page, -1))
-  if (delta > 0) seek(Math.min(data.ticks.length, Math.floor(position + 0.00001) + 1))
-  else seek(Math.ceil(position) - 1)
+  seek(Math.ceil(position) - 1)
 }
 function animate(time) {
   if (playing) {
     const dt = lastFrame ? Math.min(0.25, (time - lastFrame) / 1000) : 0
     // Account for the time spent in each move, including dropped frames.
     let remaining = dt * rate
+    let placed = false
     while (remaining > 0 && playing) {
       if (editions && Number.isInteger(position) && position > 0) {
         const prev = data.ticks[position - 1].pg
@@ -641,7 +627,7 @@ function animate(time) {
               ? 1.26
               : 0.82
       const next = Math.min(old.index + 1, position + remaining / duration)
-      if (position < old.index + 0.82 && next >= old.index + 0.82) snapSound()
+      placed ||= placesBrick(old, position, next)
       remaining = next === old.index + 1 ? remaining - (next - position) * duration : 0
       position = next
       if (
@@ -656,6 +642,8 @@ function animate(time) {
           toast('Build complete · ' + (editions ? 'Jeep #' + edition : variants[old.pg.page]))
       }
     }
+    // A dropped frame can cross several placements. Avoid stacking their clicks.
+    if (placed) playSnap()
     if (playing) lastFrame = time
     refresh()
     if (!playing) save()
@@ -785,6 +773,7 @@ function menu(btn, title, rows, up = true) {
       b = document.createElement('button')
     b.innerHTML = text + (selected ? icon('Check') : '')
     b.classList.toggle('active', !!selected)
+    if (selected !== null) b.setAttribute('aria-pressed', selected)
     b.onclick = () => {
       hideMenu()
       handler()
@@ -859,8 +848,8 @@ function settings() {
             ],
           ]
         : []),
-      ['Start over', false, () => go(first)],
-      ['Build library', false, () => $('library').click()],
+      ['Start over', null, () => go(first)],
+      ['Build library', null, () => $('library').click()],
     ])
   menu($('settings'), 'Pause after', [
     ...[
@@ -869,19 +858,30 @@ function settings() {
       ['finish', 'Completed model'],
     ].map(([val, title]) => [title, val === stopAt, () => (stopAt = val)]),
     null,
-    ['Highlight style · ' + highlightStyles[highlightStyle][0], false, compareHighlights],
+    ['Highlight style · ' + highlightStyles[highlightStyle][0], null, compareHighlights],
     ['Highlight new bricks', highlight, () => view.highlight((highlight = !highlight))],
     ['Show full assembly', whole, () => view.whole((whole = !whole))],
+    [
+      'Brick sounds',
+      sound,
+      () => {
+        sound = !sound
+        if (sound) {
+          enableAudio()
+          playSnap()
+        }
+      },
+    ],
     null,
     [
       'Restart on page ' + first,
-      false,
+      null,
       () => {
         seek(0.001)
         view.reset()
       },
     ],
-    ['Help & shortcuts', false, help],
+    ['Help & shortcuts', null, help],
   ])
 }
 function help() {
@@ -1014,12 +1014,14 @@ function initInspection() {
     const prevFocus = document.activeElement
     $('workspace').classList.remove('with-manual')
     document.body.classList.add('inspecting')
+    $('library').disabled = true
     $('player').inert = true
     visible('inspectInfo', true)
     visible('inspector', true)
     inspection = view.inspect(part, describe, () => {
       inspection = null
       document.body.classList.remove('inspecting')
+      $('library').disabled = false
       $('workspace').classList.toggle('with-manual', manual)
       $('player').inert = false
       visible('inspectInfo', false)
@@ -1097,25 +1099,25 @@ function initUI() {
           ? editions
             ? choices.map((id) => ['Jeep #' + id, edition === id, () => changeEdition(id)])
             : Object.entries(variants).map(([p, name]) => [name, version === +p, () => preview(+p)])
-          : [['All pages', false, browse]]),
+          : [['All pages', null, browse]]),
         null,
         [
           overview ? (position > 0 ? 'Resume build' : 'Start on page ' + first) : 'Play this page',
-          false,
+          null,
           () => (overview ? play() : go(page.page, true)),
         ],
         ...(editions
           ? choices.map((id) => [
               'Build Jeep #' + id + ' · ' + editions[id][0],
-              false,
+              null,
               () => changeEdition(id, true),
             ])
           : []),
         ...(defender
           ? [
-              ['Expedition · 242', false, () => go(242)],
-              ['Bulge hood · 292', false, () => go(292)],
-              ['Sleek hood · 300', false, () => go(300)],
+              ['Expedition · 242', null, () => go(242)],
+              ['Bulge hood · 292', null, () => go(292)],
+              ['Sleek hood · 300', null, () => go(300)],
             ]
           : []),
       ],
@@ -1143,13 +1145,6 @@ function initUI() {
       ]),
     ),
   )
-  click('sound', () => {
-    sound = !sound
-    enableAudio()
-    snapSound()
-    playerUI()
-    save()
-  })
   click('settings', settings)
   click('highlights', compareHighlights)
   click('help', help)
@@ -1223,7 +1218,8 @@ function initUI() {
   $('timeline').onpointerleave = () => visible('hover', false)
   $('local').oninput = (e) => seek(page.start + Math.max(0.001, +e.target.value))
   document.addEventListener('keydown', (e) => {
-    if ($('modal').open || e.altKey || e.metaKey || e.ctrlKey) return
+    if ($('modal').open || $('buildPicker').matches(':popover-open')) return
+    if (e.altKey || e.metaKey || e.ctrlKey) return
     if (!reading && e.key.toLowerCase() === 'v') {
       e.preventDefault()
       if (!e.repeat) $('back').click()
@@ -1284,7 +1280,6 @@ function initUI() {
     cubeUI()
     initInspection()
   }
-  libraryButton(books, book, modal)
 }
 async function start() {
   data = compile(await loadJSON('/build.json'), edition)
@@ -1294,23 +1289,16 @@ async function start() {
     position = pg.start + clamp(saved.bookmark[1], 0, pg.end - pg.start)
   }
   if (!Number.isFinite(position) || position > data.ticks.length) position = 0
-  const params = new URLSearchParams(location.search)
-  const query = +params.get('page')
-  if (!reading && params.get('view') === 'finished') {
+  let linkedPage
+  if (!reading && route.finished) {
     if (!overview) returnManual = manual
     manual = false
     overview = true
     version = openingVersion
     previewCamera = null
-    // Consume the shortcut once so a later refresh follows the saved bookmark.
-    if (location.protocol !== 'file:') {
-      const url = new URL(location.href)
-      url.searchParams.delete('view')
-      url.searchParams.delete('page')
-      history.replaceState(history.state, '', url)
-    }
-  } else if (query >= first && query <= last) {
-    const target = data.page(Math.floor(query))
+  } else if (route.page >= first && route.page <= last) {
+    linkedPage = Math.floor(route.page)
+    const target = data.page(linkedPage)
     position = reading ? target.start + 0.001 : target.end
     overview = false
     manual = returnManual ?? manual
@@ -1323,14 +1311,13 @@ async function start() {
   cameraChanged()
   initUI()
   refresh()
+  $('library').disabled = false
   visible('loading', false)
-  if (!reading && params.get('highlights') === '1') {
-    compareHighlights()
-    if (location.protocol !== 'file:') {
-      const url = new URL(location.href)
-      url.searchParams.delete('highlights')
-      history.replaceState(history.state, '', url)
-    }
+  if (!reading && route.highlights) compareHighlights()
+  // Upgrade old links and consume one-time shortcuts without adding a history entry.
+  if (location.protocol !== 'file:' && (route.id || route.page || route.finished || route.highlights)) {
+    const url = setURL(location.href, book.id, { page: linkedPage })
+    if (url.href !== location.href) history.replaceState(history.state, '', url)
   }
   requestAnimationFrame(animate)
 }

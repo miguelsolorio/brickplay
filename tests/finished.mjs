@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { setURL } from '../src/routes.js'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 mkdirSync('tmp', { recursive: true })
@@ -33,6 +34,19 @@ try {
   await p.waitForSelector('#loading', { state: 'hidden' })
   await wait()
   const opening = await hash()
+  const library = p.locator('#library')
+  await library.locator('img').evaluate((img) => img.decode())
+  for (const target of ['img', '#buildTitle', '.badge', 'svg']) {
+    await library.locator(target).click()
+    assert(await p.isVisible('#buildPicker'))
+    assert.equal(await p.isVisible('#modal'), false)
+    assert.equal(
+      await p.locator('#books .current img').getAttribute('src'),
+      await library.locator('img').getAttribute('src'),
+    )
+    await p.keyboard.press('Escape')
+    assert.equal(await p.isVisible('#buildPicker'), false)
+  }
   assert.equal(await button(), 'Start build')
   await p.click('#zoomOut')
   await p.click('#back')
@@ -65,6 +79,8 @@ try {
     await wait()
     assert.equal(await button(), 'Finished model')
     assert(await p.isVisible('#back'))
+    assert(await library.isVisible())
+    assert(await p.locator('#buildTitle').evaluate((el) => el.clientHeight === el.scrollHeight))
     assert(await p.evaluate(() => document.querySelector('header').scrollWidth <= innerWidth))
     if (width === 390) await p.screenshot({ path: 'tmp/finished-mobile.jpg' })
     await p.click('#back')
@@ -73,7 +89,8 @@ try {
     assert.equal(await p.isVisible('#guide'), true)
   }
   await p.setViewportSize({ width: 1200, height: 800 })
-  await p.goto(url + '?view=finished')
+  if (url.startsWith('file:')) await p.goto('about:blank')
+  await p.goto(setURL(url, '10317', { finished: true }).href)
   await p.waitForSelector('#loading', { state: 'hidden' })
   await wait()
   assert.equal(await hash(), opening)

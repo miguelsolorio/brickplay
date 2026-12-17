@@ -37,7 +37,7 @@ function show(r){
  const p=r.page
  el('jump').value=p
  el('title').textContent='Page '+p+' · '+r.title
- el('link').href='Brickplay.html?page='+p
+ el('link').href='Brickplay.html#/set/10317/page/'+p
  el('diagram').src=r.diagram
  el('note').textContent=r.note+(p>=292?' This hood is reconstructed.':'')
  el('stats').textContent=r.labels+' printed quantity labels · '+r.poses+' mesh occurrences · '+r.flags.length+' overlap signals · '+r.starts.length+' separate starts'

@@ -35,8 +35,9 @@ if (captures) mkdirSync(captures, { recursive: true })
 const url = staged
   ? new URL(process.env.APP_URL || 'http://127.0.0.1:5173/')
   : pathToFileURL(resolve('output/Brickplay.html'))
-url.searchParams.set('set', id)
-url.searchParams.set('page', book.first)
+const path = '/set/' + id + '/page/' + book.first
+if (staged) url.pathname = path
+else url.hash = path
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
@@ -66,7 +67,7 @@ try {
     })
     assert.deepEqual(embedded, library, 'Offline library is stale')
   }
-  assert.equal(await page.locator('h1').textContent(), book.title)
+  assert.equal(await page.locator('#buildTitle').textContent(), book.title)
   assert.equal(await page.locator('body').evaluate((e) => e.classList.contains('reading')), !model)
   await page.locator('#stop').click()
   const play = page.locator('#play')

@@ -203,7 +203,7 @@ def main():
             if backup.exists():
                 backup.rename(target)
             raise
-    print(f"Installed {record['mode']} guide at /?set={ident} ({len(rows)} pages).")
+    print(f"Installed {record['mode']} guide at /set/{ident} ({len(rows)} pages).")
     if a.model:
         print(
             "Verify the CAD coordinates and order against the diagrams before using for construction."

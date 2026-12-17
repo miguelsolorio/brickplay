@@ -1,3 +1,5 @@
+export const placementTime = 0.82
+
 // A tick represents one loose element, one attachment, or one inspection.
 export function compile(pages, edition = null) {
   const state = { edition }

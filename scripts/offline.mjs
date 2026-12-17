@@ -37,7 +37,12 @@ for (const folder of ['pages', 'thumb']) {
   for (const file of readdirSync('dist/' + folder))
     if (file.endsWith('.webp')) add('/' + folder + '/' + file, 'image/webp')
 }
-html = html.replaceAll('/mark.svg', inline('/mark.svg', 'image/svg+xml'))
+// The standalone file has no public URL for installation or link previews.
+html = html
+  .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]*>/g, '')
+  .replace(/<meta (?:property="og:|name="twitter:)[^>]*>/g, '')
+  .replaceAll('/icon-32.png', inline('/icon-32.png', 'image/png'))
+  .replaceAll('/mark.svg', inline('/mark.svg', 'image/svg+xml'))
 html = html.replace(/<link rel="stylesheet" crossorigin href="([^"]+)">/, (_, css) => {
   const styles = read(css)
     .toString()

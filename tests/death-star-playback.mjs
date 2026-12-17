@@ -1,8 +1,8 @@
 import { chromium } from 'playwright'
+import { setURL } from '../src/routes.js'
 import assert from 'node:assert/strict'
 
-const url = new URL(process.env.APP_URL || 'http://localhost:5173/')
-url.searchParams.set('set', '75419')
+const url = setURL(process.env.APP_URL || 'http://localhost:5173/', '75419')
 const offline = url.protocol === 'file:'
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
 try {
