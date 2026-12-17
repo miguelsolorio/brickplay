@@ -1,6 +1,6 @@
 import { createHighlights } from './highlights'
 import { inspect, pickPart } from './inspect'
-import { asset } from './assets'
+import { fetchAsset, loadJSON } from './assets'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -35,8 +35,8 @@ const labels = {
 const rounded = (n) => (n + 3) & ~3
 export async function viewer(container, data, changed) {
   const [meta, raw] = await Promise.all([
-    fetch(asset('/parts.json')).then((r) => r.json()),
-    fetch(asset('/mesh.pack')).then((r) =>
+    loadJSON('/parts.json'),
+    fetchAsset('/mesh.pack').then((r) =>
       new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
     ),
   ])
@@ -208,14 +208,20 @@ export async function viewer(container, data, changed) {
               : id.startsWith('@rubber')
                 ? 'Drive belt'
                 : title)
-    const item = { name, g, mat, edge, bricks: [], color, key }
+    const item = { id, name, g, mat, edge, bricks: [], color, key }
     meshes.set(key, item)
     return item
   }
   const orient = new T.Matrix4().makeRotationX(Math.PI)
+  const badges = []
   for (const b of data.bricks) {
     const h = geometry(b.id, b.color)
     b.h = h
+    if (b.edition === '29' && /^jp(mark|number|plate)29/.test(b.id)) {
+      const variant = geometry(b.id.replace('29', '18'), b.color)
+      variant.bricks.push(b)
+      badges.push({ brick: b, alternate: variant, standard: h })
+    }
     h.bricks.push(b)
     b.transform = new T.Matrix4().set(...b.matrix, 0, 0, 0, 1).premultiply(orient)
     b.box = h.g.boundingBox.clone().applyMatrix4(b.transform)
@@ -223,6 +229,20 @@ export async function viewer(container, data, changed) {
     b.name = h.name
     b.paint = palette[b.color]?.[0] || ''
   }
+  function setEdition(id) {
+    data.state.edition = id
+    for (const { brick, alternate, standard } of badges) {
+      const h = id === '18' ? alternate : standard
+      brick.h = h
+      brick.id = h.id
+      brick.name = h.name
+      brick.box.copy(h.g.boundingBox).applyMatrix4(brick.transform)
+      brick.box.getCenter(brick.mid)
+    }
+    current = null
+    stage = ''
+  }
+  if (badges.length) setEdition(data.state.edition)
   for (const h of meshes.values()) {
     const mesh = new T.InstancedMesh(h.g, h.mat, h.bricks.length)
     mesh.frustumCulled = false
@@ -428,7 +448,11 @@ export async function viewer(container, data, changed) {
       framed = data.bricks.filter(
         (b) =>
           data.visible(b, finish, true) &&
-          (all || !group || (b.route === pg.route && b.n >= group.from)),
+          (all || !pg.detailFrom || b.p >= pg.detailFrom) &&
+          (all ||
+            !group ||
+            (b.route === pg.route &&
+              (group.start == null ? b.n >= group.from : b.tick >= group.start))),
       )
       for (const b of framed) bounds.union(b.box)
       if (bounds.isEmpty()) bounds.copy(extent)
@@ -495,6 +519,19 @@ export async function viewer(container, data, changed) {
     if (!preview && p >= 249 && p <= 273) direction.y = 1.4
     if (p === 20 || p === 21) direction.x = 0.25
 
+    if (data.state.edition) {
+      const page = current.pg.page
+      if (preview || page === 372) direction = v(1.12, 0.66, 1.38)
+      else if (page >= 352) direction = v(1.5, 0.76, 0.9)
+      else if ([15, 16, 17, 18, 19, 64, 65].includes(page)) direction.y *= -1
+      else if (
+        (page >= 102 && page <= 106) ||
+        (page >= 149 && page <= 162) ||
+        (page >= 229 && page <= 239)
+      )
+        direction.z *= -1
+      else if ((page >= 115 && page <= 135) || (page >= 277 && page <= 283)) direction.x *= -1
+    }
     if (detail) {
       direction = camera.position.clone().sub(controls.target)
       parts = current.moving.length ? current.moving : shown
@@ -717,6 +754,7 @@ export async function viewer(container, data, changed) {
   }
   return {
     draw,
+    setEdition,
     restore,
     resize,
     onPick(fn) {
@@ -783,6 +821,8 @@ export function thumbnailer() {
     }
     const mesh = new T.Group()
     mesh.rotation.x = Math.PI
+    // Opposite-side decals face away from the parts camera in local coordinates.
+    if (/^jp(?:crest186|(?:number|plate)\d{2}1)\.dat$/.test(b.id)) mesh.rotateY(Math.PI)
     const lines = []
     const relative = b.transform.clone().invert()
     for (const part of b.members ?? [b]) {

@@ -14,3 +14,22 @@ export function asset(path, global = false) {
   urls.set(path, url)
   return url
 }
+
+export async function fetchAsset(path) {
+  const response = await fetch(asset(path)).catch((cause) => {
+    throw new Error('Unable to fetch ' + prefix + path, { cause })
+  })
+  if (!response.ok) throw new Error(prefix + path + ' returned HTTP ' + response.status)
+  // A missing file can be served as the application shell with a 200 status.
+  if (/^text\/html\b/i.test(response.headers.get('content-type'))) {
+    throw new Error('The server returned HTML for ' + prefix + path)
+  }
+  return response
+}
+
+export async function loadJSON(path) {
+  const response = await fetchAsset(path)
+  return response.json().catch((cause) => {
+    throw new Error('Invalid JSON in ' + prefix + path, { cause })
+  })
+}

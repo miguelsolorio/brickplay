@@ -285,6 +285,9 @@ h1 {
   gap: 15px;
   color: var(--mute);
   font-weight: 580;
+  width: min(90%, 420px);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 #loading img {
   width: 46px;
@@ -1739,5 +1742,61 @@ dialog.highlights {
   }
   #highlightGrid strong {
     font-size: 11px;
+  }
+}
+/* Keep all four choices below the model and the optional manual. */
+@media (max-width: 909px) {
+  #workspace.choosing-jeep {
+    --choice-height: 58px;
+    margin-bottom: var(--choice-height);
+  }
+  #workspace.choosing-jeep #parts {
+    display: flex;
+    align-items: center;
+    left: 0;
+    bottom: calc(-1 * var(--choice-height));
+    width: 100%;
+    height: var(--choice-height);
+    max-width: none;
+    border-radius: 0;
+    z-index: 4;
+  }
+  .choosing-jeep #partstoggle {
+    width: min(30%, 140px);
+    padding: 0 8px;
+    justify-content: center;
+  }
+  .choosing-jeep #tray {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .choosing-jeep #tray button.finish {
+    flex: 1;
+    min-width: 0;
+    padding: 0 3px;
+    height: 44px;
+  }
+}
+@media (max-width: 909px) and (max-height: 550px) {
+  .choosing-jeep .toolbar {
+    display: flex;
+    top: auto;
+    bottom: 4px;
+    transform: none;
+  }
+  .choosing-jeep .toolbar hr {
+    display: none;
+  }
+  .choosing-jeep.with-manual #guide {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100% - 8px);
+    bottom: 4px;
+  }
+  .choosing-jeep.with-manual #guide img {
+    min-height: 0;
+    object-fit: contain;
   }
 }

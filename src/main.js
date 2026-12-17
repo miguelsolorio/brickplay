@@ -1,6 +1,6 @@
 import { highlightStyles } from './highlights'
 import { libraryButton, reader } from './books'
-import { asset, selectBook } from './assets'
+import { asset, loadJSON, selectBook } from './assets'
 import './style.css'
 import {
   createElement,
@@ -92,7 +92,33 @@ const label = (id, s) => {
 }
 document.querySelectorAll('[data-i]').forEach((i) => (i.outerHTML = icon(i.dataset.i)))
 document.querySelectorAll('button[title]').forEach((b) => b.setAttribute('aria-label', b.title))
-const books = await fetch(asset('/library.json')).then((r) => r.json())
+function showLoadError(error, retry = () => location.reload()) {
+  const title = document.createElement('strong')
+  title.textContent = 'Unable to load Brickplay'
+  const detail = document.createElement('span')
+  detail.textContent = error.message
+  const button = document.createElement('button')
+  button.className = 'primary'
+  button.textContent = 'Retry'
+  button.onclick = retry
+  $('loading').replaceChildren(title, detail, button)
+  visible('loading', true)
+}
+
+async function loadLibrary() {
+  const preparing = [...$('loading').childNodes]
+  for (;;) {
+    try {
+      const catalog = await loadJSON('/library.json')
+      if (!Array.isArray(catalog) || !catalog.length) throw new Error('No sets in /library.json')
+      return catalog
+    } catch (error) {
+      await new Promise((retry) => showLoadError(error, retry))
+      $('loading').replaceChildren(...preparing)
+    }
+  }
+}
+const books = await loadLibrary()
 const book = books.find((x) => x.id === new URLSearchParams(location.search).get('set')) || books[0]
 const { first, last } = book,
   pageCount = last - first + 1,
@@ -146,6 +172,26 @@ let pageSelected = false,
   lastFrame = 0,
   audio,
   saveTimer
+// The Wrangler has a shared chassis, alternative finishes and a shared display.
+const editions = book.id === '77984' ? book.editions : null
+const bagCount = editions ? 24 : 15
+let edition =
+  editions && Object.hasOwn(editions, saved.edition) ? saved.edition : editions ? '12' : null
+const choices = editions ? ['12', '10', '29', '18'] : []
+function changeEdition(id, start = false) {
+  edition = id
+  if (start) go(editions[id][0], true)
+  else preview(last, true)
+}
+function routePage(p, direction) {
+  if (!editions) return p + direction
+  const [firstPage, lastPage] = editions[edition]
+  if (direction > 0 && p === 285) return firstPage
+  if (direction > 0 && p === lastPage) return 352
+  if (direction < 0 && p === 352) return lastPage
+  if (direction < 0 && p === firstPage) return 285
+  return p + direction
+}
 const variants = !defender
   ? { [last]: 'Complete model' }
   : { 291: 'Expedition', 299: 'Bulge hood · A', 306: 'Sleek hood · B' }
@@ -175,6 +221,7 @@ function save() {
         version,
         overview,
         position,
+        edition,
         bookmark: page && [page.page, position - page.start],
         guideCamera,
         previewCamera,
@@ -331,14 +378,31 @@ function diagram() {
   visible('guide', manual)
   if (!manual) return
   $('diagram').src = asset('/pages/' + page.page + '.webp')
-  $('guide').querySelector('.caption').textContent = 'Page ' + page.page + '  ·  ' + page.title
+  const label = page.sourceBook
+    ? 'Book ' + page.sourceBook + ' · PDF page ' + page.sourcePage
+    : 'Page ' + page.page
+  $('guide').querySelector('.caption').textContent = label + '  ·  ' + page.title
 }
 function tray() {
   const event = tick.event
-  if (playing && rate >= 8 && ![240, 241].includes(page.page)) {
+  if (playing && rate >= 8 && !(editions ? [284, 285] : [240, 241]).includes(page.page)) {
     $('partstoggle').textContent = 'Pause to inspect parts'
     $('partstoggle').disabled = true
     visible('tray', false)
+    return
+  }
+  if (editions && [284, 285].includes(page.page)) {
+    $('partstoggle').disabled = true
+    $('partstoggle').textContent = 'Choose your Jeep'
+    $('tray').replaceChildren()
+    for (const id of choices) {
+      const b = document.createElement('button')
+      b.className = 'finish'
+      b.textContent = '#' + id
+      b.onclick = () => changeEdition(id, true)
+      $('tray').append(b)
+    }
+    visible('tray', true)
     return
   }
   if (defender && [240, 241].includes(page.page)) {
@@ -373,11 +437,13 @@ function tray() {
               members: frame.pieces,
               id: frame.pieces.map((piece) => piece.id).join(' + '),
               name:
-                event.n === 418
-                  ? 'Reused support'
-                  : event.n === 109
-                    ? 'Universal joint'
-                    : 'Hinge plate',
+                editions && event.n === 408
+                  ? 'Windshield wiper'
+                  : event.n === 418
+                    ? 'Reused support'
+                    : event.n === 109
+                      ? 'Universal joint'
+                      : 'Hinge plate',
             }
       parts.set(key, { part: display, count: 0 })
     }
@@ -430,6 +496,11 @@ function refresh() {
   const i = clamp(Math.ceil(position) - 1, 0, data.ticks.length - 1)
   tick = data.ticks[i]
   page = tick.pg
+  if (!overview && page.edition && !(page.edition === '29' && edition === '18')) {
+    edition = page.edition
+  }
+  // Resolve shared #18/#29 markings before the tray reads the current parts.
+  if (editions && edition !== data.state.edition) view.setEdition(edition)
   const n = page.page,
     off = position - page.start,
     len = page.end - page.start
@@ -448,27 +519,35 @@ function refresh() {
     $('pagetitle').textContent = page.title
     $('status').textContent = overview
       ? 'Model preview'
-      : !defender
+      : !defender && !editions
         ? 'Build guide'
         : page.bag
-          ? 'Bag ' + page.bag + ' of 15'
+          ? 'Bag ' + page.bag + ' of ' + bagCount
           : 'Build options'
-    $('name').textContent = overview ? variants[version] : page.title
+    $('name').textContent = overview
+      ? editions
+        ? 'Jeep #' + edition
+        : variants[version]
+      : page.title
     $('meta').innerHTML = overview
       ? defender
         ? '2,335 pieces <b>·</b> 15 bags'
-        : pageCount + ' pages · ' + data.bricks.length + ' parts'
+        : editions
+          ? '3D reconstruction · ' + pageCount + ' pages'
+          : pageCount + ' pages · ' + data.bricks.length + ' parts'
       : page.pieces
         ? page.pieces + ' ' + (page.pieces === 1 ? 'piece' : 'pieces') + ' on this page'
         : tick.event.action || 'Attach assembly'
     viewButton()
     visible('fine', !overview)
-    visible('parts', !overview && !manual)
+    const chooseJeep = editions && [284, 285].includes(n)
+    $('workspace').classList.toggle('choosing-jeep', !!chooseJeep && !overview)
+    visible('parts', !overview && (!manual || chooseJeep))
     visible('hints', overview && !manual)
     visible('focus', !overview)
     $('step').textContent = stepTitle(tick)
     $('brick').textContent = 'Move ' + (i - page.start + 1) + ' / ' + len
-    if (!overview && !manual) tray()
+    if (!overview && (!manual || chooseJeep)) tray()
     if (changedPage) diagram()
     playerUI()
   }
@@ -506,6 +585,15 @@ function play() {
   else seek(position, true)
 }
 function advance(delta) {
+  if (editions && delta > 0 && position >= page.end && routePage(page.page, 1) !== page.page + 1)
+    return seek(data.page(routePage(page.page, 1)).start + 1)
+  if (
+    editions &&
+    delta < 0 &&
+    position <= page.start + 1 &&
+    routePage(page.page, -1) !== page.page - 1
+  )
+    return go(routePage(page.page, -1))
   if (delta > 0) seek(Math.min(data.ticks.length, Math.floor(position + 0.00001) + 1))
   else seek(Math.ceil(position) - 1)
 }
@@ -515,6 +603,11 @@ function animate(time) {
     // Account for the time spent in each move, including dropped frames.
     let remaining = dt * rate
     while (remaining > 0 && playing) {
+      if (editions && Number.isInteger(position) && position > 0) {
+        const prev = data.ticks[position - 1].pg
+        if (prev.end === position && routePage(prev.page, 1) !== prev.page + 1)
+          position = data.page(routePage(prev.page, 1)).start
+      }
       const old = data.ticks[Math.floor(position)]
       if (!old) {
         setPlaying(false)
@@ -535,12 +628,14 @@ function animate(time) {
       position = next
       if (
         next === old.index + 1 &&
-        (isEnd(old) ||
+        ((editions && old.pg.page === 285 && next === old.pg.end) ||
+          isEnd(old) ||
           (stopAt === 'step' && next === old.event.end) ||
           (stopAt === 'page' && next === old.pg.end))
       ) {
         setPlaying(false)
-        if (isEnd(old)) toast('Build complete · ' + variants[old.pg.page])
+        if (isEnd(old))
+          toast('Build complete · ' + (editions ? 'Jeep #' + edition : variants[old.pg.page]))
       }
     }
     if (playing) lastFrame = time
@@ -570,10 +665,11 @@ function browse() {
       page.page +
       '"><button id="submit" class="primary">Go</button><div class="grow"></div><select aria-label="Filter pages" id="bag"><option value="0">All pages</option>' +
       Array.from(
-        { length: 15 },
+        { length: bagCount },
         (_, i) => '<option value="' + (i + 1) + '">Bag ' + (i + 1) + '</option>',
       ).join('') +
-      '<option value="16">Versions</option></select></div><div id="grid"></div>',
+      (defender ? '<option value="-1">Versions</option>' : '') +
+      '</select></div><div id="grid"></div>',
   )
   const choose = (p) => {
     $('modal').close()
@@ -584,7 +680,7 @@ function browse() {
     const bag = +$('bag').value
     grid.replaceChildren()
     for (const pg of data.pages) {
-      if (bag && (bag === 16 ? pg.page < 240 : pg.bag !== bag)) continue
+      if (bag && (bag === -1 ? pg.page < 240 : pg.bag !== bag)) continue
       const b = document.createElement('button')
       b.innerHTML =
         '<img loading="lazy" alt="" src="' +
@@ -601,7 +697,7 @@ function browse() {
     grid.scrollTop = 0
     grid.querySelector('.selected')?.scrollIntoView({ block: 'center' })
   }
-  $('bag').hidden = !defender
+  $('bag').hidden = !defender && !editions
   $('bag').onchange = render
   click('submit', () => {
     if ($('jump').reportValidity()) choose(Math.round(+$('jump').value))
@@ -728,7 +824,11 @@ function help() {
       '<p>Use G to browse pages, Space to play or pause and Esc to pause. Drag to move the view and scroll to zoom.</p><p>' +
         (reading
           ? 'This guide contains diagrams only. Play advances four seconds per page at normal speed.'
-          : 'The 3D order comes from the imported model. Compare each step with the original diagram using M. Right-drag to pan.') +
+          : editions
+            ? 'This is an approximate reconstruction. Use the original diagrams (M) for exact placement, stickers, steering and flexible parts. Choose a Jeep on pages 284–285. The East Dock sign and display follow each finish. <a href="' +
+              asset('/credits.txt') +
+              '" target="_blank">LDraw credits</a>'
+            : 'The 3D order comes from the imported model. Compare each step with the original diagram using M. Right-drag to pan.') +
         '</p>',
     )
   modal(
@@ -767,12 +867,13 @@ function manualPage(p) {
   const head = $('modalhead').querySelector('h2')
   for (const d of [-1, 1]) {
     const b = document.createElement('button')
+    const destination = routePage(p, d)
     b.innerHTML = icon(d > 0 ? 'ChevronRight' : 'ChevronLeft')
     b.title = d > 0 ? 'Next diagram' : 'Previous diagram'
-    b.disabled = p + d < first || p + d > book.end
+    b.disabled = destination < first || destination > book.end
     b.onclick = () => {
-      if (p + d <= last) go(p + d)
-      manualPage(p + d)
+      if (destination <= last) go(destination)
+      manualPage(destination)
     }
     head.append(b)
   }
@@ -893,8 +994,8 @@ function initUI() {
   click('stop', () => seek(0))
   click('rew', () => advance(-1))
   click('fwd', () => advance(1))
-  click('prev', () => go(page.page - 1, playing))
-  click('next', () => go(page.page + 1, playing))
+  click('prev', () => go(routePage(page.page, -1), playing))
+  click('next', () => go(routePage(page.page, 1), playing))
   click('pages', browse)
   click('pagebutton', browse)
   if (reading) label('home', 'Build library')
@@ -912,7 +1013,9 @@ function initUI() {
       overview ? 'Preview model' : 'Build guide',
       [
         ...(overview
-          ? Object.entries(variants).map(([p, name]) => [name, version === +p, () => preview(+p)])
+          ? editions
+            ? choices.map((id) => ['Jeep #' + id, edition === id, () => changeEdition(id)])
+            : Object.entries(variants).map(([p, name]) => [name, version === +p, () => preview(+p)])
           : [['All pages', false, browse]]),
         null,
         [
@@ -920,6 +1023,13 @@ function initUI() {
           false,
           () => (overview ? play() : go(page.page, true)),
         ],
+        ...(editions
+          ? choices.map((id) => [
+              'Build Jeep #' + id + ' · ' + editions[id][0],
+              false,
+              () => changeEdition(id, true),
+            ])
+          : []),
         ...(defender
           ? [
               ['Expedition · 242', false, () => go(242)],
@@ -998,7 +1108,7 @@ function initUI() {
   window.addEventListener('resize', hideMenu)
   let bag
   for (const pg of data.pages) {
-    if (pg.bag !== bag || [242, 292, 300].includes(pg.page)) {
+    if (pg.bag !== bag || (defender && [242, 292, 300].includes(pg.page))) {
       if (bag)
         $('marks').innerHTML +=
           '<b style="left:' + ((pg.page - first) / pageCount) * 100 + '%"></b>'
@@ -1095,7 +1205,7 @@ function initUI() {
   libraryButton(books, book, modal)
 }
 async function start() {
-  data = compile(await fetch(asset('/build.json')).then((r) => r.json()))
+  data = compile(await loadJSON('/build.json'), edition)
   view = reading ? reader($('stage'), cameraChanged) : await viewer($('stage'), data, cameraChanged)
   if (saved.bookmark && data.page(saved.bookmark[0])) {
     const pg = data.page(saved.bookmark[0])
@@ -1141,10 +1251,4 @@ async function start() {
   }
   requestAnimationFrame(animate)
 }
-start().catch((e) => {
-  console.error(e)
-  $('loading').innerHTML =
-    '<strong>Unable to load the 3D viewer</strong><span>' +
-    e.message +
-    '</span><button class="primary" onclick="location.reload()">Retry</button>'
-})
+start().catch(showLoadError)

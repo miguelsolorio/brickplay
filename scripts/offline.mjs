@@ -23,6 +23,7 @@ for (const entry of JSON.parse(read('/library.json'))) {
   if (entry.mode === '3d') {
     add(path + 'parts.json', 'application/json')
     add(path + 'mesh.pack', 'application/octet-stream')
+    if (entry.editions) add(path + 'credits.txt', 'text/plain;charset=utf-8')
   }
   for (const dir of ['pages', 'thumb'])
     for (const file of readdirSync('dist' + path + dir))
