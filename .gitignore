@@ -9,3 +9,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Local Mercedes source model and instruction booklet renders
+/data/42171.mpd
+/public/sets/42171/pages/
+/public/sets/42171/thumb/*.webp
+!/public/sets/42171/thumb/finished.webp

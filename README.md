@@ -21,7 +21,7 @@ For a hosted build, run `npm run build -- --base https://example.com/` using you
 
 ### Publish the portfolio player
 
-[Open Brickplay](https://miguelsolorio.com/projects/brickplay/). Run `npm run build:site` to produce `dist/site/` with the three reviewed 3D models. The public player uses fragment links like `#/set/77984/page/90`. It includes the model artwork and rendered covers. The Manual button opens the original instructions in a new tab. Scanned pages, page thumbnails and additional local imports stay private.
+[Open Brickplay](https://miguelsolorio.com/projects/brickplay/). Run `npm run build:site` to produce `dist/site/` with the four reviewed 3D models. The public player uses fragment links like `#/set/77984/page/90`. It includes the model artwork and rendered covers. The Manual button opens the original instructions in a new tab. Scanned pages, page thumbnails and additional local imports stay private.
 
 Every push to `main` runs the [deployment workflow](https://github.com/miguelsolorio/brickplay/actions/workflows/deploy.yml). It runs the tests, builds the public player and checks for private pages before uploading only `dist/site/`. The portfolio’s shared `deploy-project.yml` workflow publishes that artifact to `/projects/brickplay/` using this repository’s `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` secrets for the projects account.
 
@@ -76,6 +76,12 @@ The inspection group uses the current step, subassembly and nearby bounding boxe
 Press **H** to compare eleven highlights on the same part. **Double outline** is the default. **Green glow** keeps the original brick color visible, while **Safety stripes** makes small parts easy to spot. Select **No highlight** to turn the effect off. Brickplay saves your choice and respects reduced motion for **Pulse rings**.
 
 ![Brickplay's eleven highlight styles and the unhighlighted part for comparison](docs/screenshots/highlights.png)
+
+## Sticker artwork
+
+The [Mercedes W14](data/42171.md), [Jurassic Park Jeep](data/77984.md), [Death Star](data/75419.md) and Defender use local sticker textures. Each model's credits file lists the artwork sources. The Mercedes booklet renders are optional and stay local. Without them the Manual button opens the LEGO instructions.
+
+Each `parts.json` has a `stickers` table keyed by placement index in the compiled timeline. Each entry identifies the host part and its prints. A print specifies a pixel rectangle in `stickers.png` from the top left, a local center, right and down vectors, width and height, and projection depth in LDraw units. A second set of prints can be selected for Jeep #18. The player projects these onto the part surface in all views. The decorated packs include custom sticker surfaces. Rebuilding a raw mesh pack alone will discard these additions. Run `npm test` after changing a model or its placement order.
 
 ## Add a manual
 

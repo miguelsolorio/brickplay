@@ -127,7 +127,7 @@ const { first, last } = book,
   defender = book.id === '10317',
   reading = book.mode === 'diagram'
 const guided = book.guided
-const manualURL = book.externalManual
+const manualURL = book.externalManual || import.meta.env.EXTERNAL_MANUALS?.includes(book.id)
   ? 'https://www.lego.com/en-us/service/building-instructions/' + book.id
   : null
 if (manualURL) label('manual', 'Open the original instructions in a new tab (M)')

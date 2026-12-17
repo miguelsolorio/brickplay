@@ -3,6 +3,11 @@ Local interpretation of the supplied instruction books. Unofficial and approxima
 Geometry from the LDraw Parts Library (https://library.ldraw.org). Triangulated, indexed and compressed by Brickplay.
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ or CC BY 2.0 https://creativecommons.org/licenses/by/2.0/ as marked.
 
+Numbered stickers except door emblems | BrickLink sticker sheet photograph.
+https://img.bricklink.com/ItemImage/PN/0/77984stk01.png
+Display plaque | Rectified from the supplied set 77984 instruction book 2, page 168.
+Artwork and trademarks belong to their respective owners. Geometry licenses do not cover the artwork.
+
 Jurassic Park door emblem | Vector artwork from the cover of instruction book 1 for set 77984.
 © Universal City Studios LLC and Amblin Entertainment, Inc. All Rights Reserved.
 

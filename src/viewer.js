@@ -1,3 +1,4 @@
+import { loadStickers, StickerMaterial } from './stickers'
 import { createHighlights } from './highlights'
 import { placementTime } from './timeline'
 import { inspect, pickPart } from './inspect'
@@ -41,6 +42,7 @@ export async function viewer(container, data, changed) {
       new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
     ),
   ])
+  const atlas = meta.stickers && (await loadStickers())
   palette = meta.colors
   const renderer = new T.WebGLRenderer({
     alpha: true,
@@ -162,8 +164,8 @@ export async function viewer(container, data, changed) {
   })
   const meshes = new Map(),
     batches = new Map()
-  function geometry(id, color) {
-    const key = id + '/' + color
+  function geometry(id, color, prints) {
+    const key = id + '/' + color + (prints ? JSON.stringify(prints) : '')
     if (meshes.has(key)) return meshes.get(key)
     let [title, n, count, edgeCount, start] = meta.items[id]
     const g = new T.BufferGeometry()
@@ -186,7 +188,10 @@ export async function viewer(container, data, changed) {
     g.setAttribute('color', new T.BufferAttribute(rgb, 3))
     g.computeBoundingBox()
     const glass = palette[color]?.[2] < 200
-    const mat = new T.MeshStandardMaterial({
+    const Material = prints ? StickerMaterial : T.MeshStandardMaterial
+    const mat = new Material({
+      map: prints ? atlas : null,
+      userData: { prints },
       vertexColors: true,
       side: T.DoubleSide,
       roughness: glass ? 0.16 : color === 256 ? 0.76 : 0.305,
@@ -215,11 +220,13 @@ export async function viewer(container, data, changed) {
   }
   const orient = new T.Matrix4().makeRotationX(Math.PI)
   const badges = []
-  for (const b of data.bricks) {
-    const h = geometry(b.id, b.color)
+  for (const [index, b] of data.bricks.entries()) {
+    const print = meta.stickers?.[index]
+    if (print && print.id !== b.id) throw new Error('Sticker placement mismatch at part ' + index)
+    const h = geometry(b.id, b.color, print?.prints)
     b.h = h
-    if (b.edition === '29' && /^jp(mark|number|plate)29/.test(b.id)) {
-      const variant = geometry(b.id.replace('29', '18'), b.color)
+    if (b.edition === '29' && (print?.alternate || /^jp(mark|number|plate)29/.test(b.id))) {
+      const variant = geometry(b.id.replace('29', '18'), b.color, print?.alternate)
       variant.bricks.push(b)
       badges.push({ brick: b, alternate: variant, standard: h })
     }
@@ -345,36 +352,6 @@ export async function viewer(container, data, changed) {
       }
     shadowMap.needsUpdate = true
   }
-  const plates = [7, 8].map((number) => {
-    const stamp = document.createElement('canvas')
-    stamp.width = 512
-    stamp.height = 128
-    const pen = stamp.getContext('2d')
-    pen.fillStyle = '#f7f7f7'
-    pen.fillRect(0, 0, 512, 128)
-    pen.strokeStyle = '#171c1a'
-    pen.lineWidth = 6
-    pen.strokeRect(6, 6, 500, 116)
-    pen.font = 'bold 88px sans-serif'
-    pen.textAlign = 'center'
-    pen.fillStyle = '#141414'
-    pen.fillText('L316 HUE', 256, 96)
-    if (number === 7)
-      for (const x of [32, 480]) {
-        pen.beginPath()
-        pen.arc(x, 64, 6, 0, Math.PI * 2)
-        pen.fill()
-      }
-    const texture = new T.CanvasTexture(stamp)
-    texture.colorSpace = T.SRGBColorSpace
-    const sticker = new T.Mesh(
-      new T.PlaneGeometry(76, 18),
-      new T.MeshStandardMaterial({ map: texture }),
-    )
-    sticker.position.set(0, 62, 376.25)
-    scene.add(sticker)
-    return sticker
-  })
   const highlights = createHighlights(renderer, scene, camera, ao)
   let style = 0
   function activeParts() {
@@ -443,10 +420,6 @@ export async function viewer(container, data, changed) {
     )
     if (!shown.length)
       shown = t.moving.length ? t.moving : data.bricks.filter((b) => data.visible(b, t, true))
-    plates.forEach((mesh, i) => {
-      mesh.position.set(i ? 206 : 0, 62, 376.25)
-      mesh.visible = shown.some((b) => b.plate === 7 + i)
-    })
     for (const b of shown) {
       const mesh = b.h.mesh
       b.slot = mesh.count++
@@ -606,7 +579,7 @@ export async function viewer(container, data, changed) {
   }
 
   function startInspection(seed, notify, done) {
-    const contextObjects = [ground, ...plates]
+    const contextObjects = [ground]
     for (const mesh of batches.values())
       if (mesh.visible) contextObjects.push(mesh, mesh.userData.h.lines)
     const visible = contextObjects.filter((o) => o.visible)
@@ -691,8 +664,6 @@ export async function viewer(container, data, changed) {
           m.elements[13] += delta.y * amount
           m.elements[14] += delta.z * amount
         }
-        if (b.plate)
-          plates[b.plate - 7].position.set(m.elements[12], m.elements[13], m.elements[14] + 0.25)
         if (t.event.remove && a === 1) m.makeScale(0, 0, 0)
         b.h.mesh.setMatrixAt(b.slot, m)
         b.h.mesh.instanceMatrix.needsUpdate = true
@@ -845,6 +816,14 @@ export function thumbnailer() {
     mesh.rotation.x = Math.PI
     // Opposite-side decals face away from the parts camera in local coordinates.
     if (/^jp(?:crest186|(?:number|plate)\d{2}1)\.dat$/.test(b.id)) mesh.rotateY(Math.PI)
+    // Frame the decorated face even when the part's default orientation hides it.
+    const print = b.h.mat.userData.prints?.[0]
+    if (print && !b.members) {
+      const right = v(...print.right),
+        down = v(...print.down)
+      const front = v().crossVectors(down, right)
+      mesh.setRotationFromMatrix(new T.Matrix4().makeBasis(right, down.negate(), front).transpose())
+    }
     const lines = []
     const relative = b.transform.clone().invert()
     for (const part of b.members ?? [b]) {
@@ -862,7 +841,9 @@ export function thumbnailer() {
       size = bounds.getSize(v()),
       c = bounds.getCenter(v())
     const d = Math.max(size.length(), 1)
-    camera.position.copy(c).addScaledVector(size.z > size.x ? v(1.4, 1, 0.66) : v(0.66, 1, 1.4), d)
+    const direction =
+      print && !b.members ? v(0.35, 0.42, 1.5) : size.z > size.x ? v(1.4, 1, 0.66) : v(0.66, 1, 1.4)
+    camera.position.copy(c).addScaledVector(direction, d)
     camera.lookAt(c)
     camera.zoom = 1.95 / d
     camera.updateProjectionMatrix()

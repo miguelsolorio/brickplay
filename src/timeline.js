@@ -55,8 +55,6 @@ export function compile(pages, edition = null) {
         if (pg.edition) piece.edition = pg.edition
         if (event.placeOn) piece.placeOn = event.placeOn
         if (i >= event.spare) piece.spare = true
-        if (pg.route !== 'import' && [292, 301].includes(p) && id === '2431.dat')
-          piece.plate = i === 2 ? 7 : 8
         bricks.push(piece)
         ticks.at(-1).pieces.push(piece)
       }

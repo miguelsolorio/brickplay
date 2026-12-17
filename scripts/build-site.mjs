@@ -3,7 +3,7 @@ import { dirname } from 'node:path'
 import { build } from 'vite'
 
 // Only publish reviewed 3D models. Local imports and instruction scans stay private.
-const ids = ['10317', '77984', '75419']
+const ids = ['10317', '77984', '75419', '42171']
 const library = JSON.parse(readFileSync('public/library.json', 'utf8'))
 const books = ids.map((id) => {
   const book = library.find((entry) => entry.id === id)
@@ -50,7 +50,7 @@ for (const file of [
 ]) publish(file)
 for (const id of ids) {
   const root = id === '10317' ? '' : 'sets/' + id + '/'
-  for (const file of ['build.json', 'parts.json', 'mesh.pack', 'credits.txt', 'thumb/finished.webp'])
+  for (const file of ['build.json', 'parts.json', 'mesh.pack', 'stickers.png', 'credits.txt', 'thumb/finished.webp'])
     publish(root + file)
 }
 writeFileSync(outDir + '/library.json', JSON.stringify(books))

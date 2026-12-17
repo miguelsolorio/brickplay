@@ -5,6 +5,10 @@ Geometry from the LDraw Parts Library (https://library.ldraw.org), triangulated,
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ or CC BY 2.0 https://creativecommons.org/licenses/by/2.0/ as marked.
 Display plaque sampled from set 75419, instruction book 6, PDF p. 98. The publisher and Lucasfilm retain their respective rights to the artwork.
 
+Stickers 1–50 | Cropped and rectified from Jay’s Brick Blog’s sticker sheet photograph.
+https://jaysbrickblog.com/reviews/lego-75419-ucs-death-star-review-part-1-unboxing-build/
+Artwork and trademarks belong to their respective owners. Geometry licenses do not cover the artwork.
+
 1-16chrd.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
 1-16cyli.dat | Author: Marc Klein [marckl] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
 1-16cylo.dat | Author: Max Martin Richter [MMR1988] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
