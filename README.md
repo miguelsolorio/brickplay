@@ -23,7 +23,9 @@ For a hosted build, run `npm run build -- --base https://example.com/` using you
 
 [Open Brickplay](https://miguelsolorio.com/projects/brickplay/). Run `npm run build:site` to produce `dist/site/` with the three reviewed 3D models. The public player uses fragment links like `#/set/77984/page/90`. It includes the model artwork and rendered covers. The Manual button opens the original instructions in a new tab. Scanned pages, page thumbnails and additional local imports stay private.
 
-Run `npm run deploy:site` to test, rebuild and publish. It pushes only the public build and its workflow to the portfolio repository’s separate `deploy/brickplay` branch. GitHub Actions uploads the result to `/projects/brickplay/` using the portfolio’s FTPS secrets. Pushing to this private repository alone does not deploy. Never upload the full `dist/` or offline build.
+Every push to `main` runs the [deployment workflow](https://github.com/miguelsolorio/brickplay/actions/workflows/deploy.yml). It runs the tests, builds the public player and checks for private pages before uploading only `dist/site/`. The portfolio’s shared `deploy-project.yml` workflow publishes that artifact to `/projects/brickplay/` using this repository’s `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` secrets for the projects account.
+
+To redeploy the current remote `main` without a new commit, select **Run workflow** on GitHub or run `npm run deploy:site` with the GitHub CLI signed in. Local edits are excluded. Never upload the full `dist/` or offline build.
 
 ### Link to a build
 

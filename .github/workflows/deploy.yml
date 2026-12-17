@@ -1,0 +1,53 @@
+name: Deploy to miguelsolorio.com
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Let an active upload finish before publishing the latest push.
+concurrency:
+  group: brickplay-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:site
+      - name: Check public files before upload
+        working-directory: dist/site
+        run: |
+          test -s index.html
+          test -s library.json
+          test -z "$(find . -iname pages -o -iname '*.pdf' -o \( -iname '*.webp' ! -name finished.webp \))"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: brickplay-site
+          path: dist/site/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    uses: miguelsolorio/miguelsolorio.com/.github/workflows/deploy-project.yml@master
+    with:
+      slug: brickplay
+      artifact: brickplay-site
+    secrets:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
