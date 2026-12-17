@@ -48,8 +48,7 @@ for (const folder of ['pages', 'thumb']) {
 html = html
   .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]*>/g, '')
   .replace(/<meta (?:property="og:|name="twitter:)[^>]*>/g, '')
-  .replace(/\/icon-32\.png(?:\?v=\d+)?/, inline('/icon-32.png', 'image/png'))
-  .replaceAll('/mark.svg', inline('/mark.svg', 'image/svg+xml'))
+  .replace(/(\/icon-(?:32|180)\.png)(?:\?v=\d+)?/g, (_, file) => inline(file, 'image/png'))
 html = html.replace(/<link rel="stylesheet" crossorigin href="([^"]+)">/, (_, css) => {
   const styles = read(css)
     .toString()
