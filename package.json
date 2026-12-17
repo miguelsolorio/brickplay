@@ -1,7 +1,7 @@
 {
   "name": "brickplay",
   "version": "1.0.0",
-  "description": "Brickplay is an offline 3D player for interactive LEGO building instructions.",
+  "description": "Explore 3D models one brick at a time.",
   "scripts": {
     "test": "node tests/sequence.mjs && node tests/jeep.mjs && node tests/death-star.mjs",
     "dev": "vite",

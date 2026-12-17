@@ -1,6 +1,6 @@
 # Brickplay
 
-Brickplay turns LEGO instructions into an interactive 3D build. Play one brick at a time, rotate the model to see a hidden connection, or open the original diagram alongside it. Your camera stays where you put it while playback continues.
+Brickplay turns building instructions into an interactive 3D model. Play one brick at a time, rotate the model to see a hidden connection, or open the original diagram in the offline player. Your camera stays where you put it while playback continues.
 
 ![Brickplay showing the finished Land Rover Classic Defender 90 and playback controls](docs/screenshots/brickplay.png)
 
@@ -21,7 +21,7 @@ For a hosted build, run `npm run build -- --base https://example.com/` using you
 
 ### Publish the portfolio player
 
-[Open Brickplay](https://miguelsolorio.com/projects/brickplay/). Run `npm run build:site` to produce `dist/site/` with the three reviewed 3D models. The public player uses fragment links like `#/set/77984/page/90` and opens manuals on LEGO.com. Only the rendered model covers ship with the player. Scanned pages, page thumbnails and additional local imports stay private.
+[Open Brickplay](https://miguelsolorio.com/projects/brickplay/). Run `npm run build:site` to produce `dist/site/` with the three reviewed 3D models. The public player uses fragment links like `#/set/77984/page/90`. It includes the model artwork and rendered covers. The Manual button opens the original instructions in a new tab. Scanned pages, page thumbnails and additional local imports stay private.
 
 Run `npm run deploy:site` to test, rebuild and publish. It pushes only the public build and its workflow to the portfolio repository’s separate `deploy/brickplay` branch. GitHub Actions uploads the result to `/projects/brickplay/` using the portfolio’s FTPS secrets. Pushing to this private repository alone does not deploy. Never upload the full `dist/` or offline build.
 

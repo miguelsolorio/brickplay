@@ -130,7 +130,7 @@ const guided = book.guided
 const manualURL = book.externalManual
   ? 'https://www.lego.com/en-us/service/building-instructions/' + book.id
   : null
-if (manualURL) label('manual', 'Open instructions on LEGO.com in a new tab (M)')
+if (manualURL) label('manual', 'Open the original instructions in a new tab (M)')
 selectBook(book.id)
 document.body.classList.toggle('reading', reading)
 document.body.classList.toggle('guided', !!guided)
@@ -902,9 +902,9 @@ function help() {
       'small',
       '<p>Press Space to play or pause. Use the arrows to move one brick at a time, Shift with an arrow to change pages and G to browse pages.</p>' +
         '<p>Drag to orbit, scroll or pinch to zoom and press R to reset the view. Select a brick to inspect it. Use V to switch between the finished model and your build.</p>' +
-        '<p>This unofficial 3D reconstruction is approximate. Press M to open the <a href="' +
+        '<p>Brickplay is an independent viewer. Models and placement sequences are approximate. Press M to open the <a href="' +
         manualURL +
-        '" target="_blank" rel="noopener">original instructions on LEGO.com</a>.</p><p><a href="' +
+        '" target="_blank" rel="noopener">original instructions</a> in a new tab.</p><p><a href="' +
         asset('/credits.txt') +
         '" target="_blank" rel="noopener">Model and LDraw credits</a></p>',
     )
