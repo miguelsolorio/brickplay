@@ -57,7 +57,7 @@ export async function viewer(container, data, changed) {
   container.prepend(canvas)
   const controls = new OrbitControls(camera, canvas)
   controls.minDistance = 12
-  controls.maxDistance = 8000
+  controls.maxDistance = data.pages[0].viewDirection ? 32000 : 8000
   controls.zoomSpeed = 1.1
   controls.screenSpacePanning = true
   controls.mouseButtons = { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.PAN, RIGHT: T.MOUSE.PAN }
@@ -411,6 +411,21 @@ export async function viewer(container, data, changed) {
       p = pg.page,
       n = event.n
     const all = whole || preview
+    // Keep the local room in frame as the station grows. Include already-built
+    // supports in the same area, even when they came from an earlier book.
+    if (!all && pg.context && !pg.area) {
+      const area = box()
+      for (const b of data.bricks) if (b.p === p) area.union(b.box)
+      for (const frame of data.ticks.slice(pg.start, pg.end)) {
+        if (frame.join || frame.event.placeFrom) {
+          for (const b of frame.moving) area.union(b.box)
+        }
+      }
+      if (area.isEmpty()) {
+        for (const b of data.bricks) if (b.p >= p - 4 && b.p < p) area.union(b.box)
+      }
+      if (!area.isEmpty()) pg.area = area.expandByScalar(pg.context)
+    }
     const keyName = preview
       ? 'preview' + p
       : [
@@ -422,8 +437,11 @@ export async function viewer(container, data, changed) {
     const reset = stage !== keyName
     stage = keyName
     for (const mesh of batches.values()) mesh.count = 0
-    shown = data.bricks.filter((b) => data.visible(b, t, all))
-    if (!shown.length) shown = t.moving
+    shown = data.bricks.filter(
+      (b) => data.visible(b, t, all) && (all || !pg.area || pg.area.intersectsBox(b.box)),
+    )
+    if (!shown.length)
+      shown = t.moving.length ? t.moving : data.bricks.filter((b) => data.visible(b, t, true))
     plates.forEach((mesh, i) => {
       mesh.position.set(i ? 206 : 0, 62, 376.25)
       mesh.visible = shown.some((b) => b.plate === 7 + i)
@@ -448,7 +466,8 @@ export async function viewer(container, data, changed) {
       framed = data.bricks.filter(
         (b) =>
           data.visible(b, finish, true) &&
-          (all || !pg.detailFrom || b.p >= pg.detailFrom) &&
+          (all || !pg.area || pg.area.intersectsBox(b.box)) &&
+          (all || !pg.detailFrom || b.p >= pg.detailFrom || b.placeOn === pg.page) &&
           (all ||
             !group ||
             (b.route === pg.route &&
@@ -532,6 +551,8 @@ export async function viewer(container, data, changed) {
         direction.z *= -1
       else if ((page >= 115 && page <= 135) || (page >= 277 && page <= 283)) direction.x *= -1
     }
+    // Some instructions need a view from the back of the assembly.
+    if (current.pg.viewDirection) direction = v(...current.pg.viewDirection)
     if (detail) {
       direction = camera.position.clone().sub(controls.target)
       parts = current.moving.length ? current.moving : shown

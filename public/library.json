@@ -33,5 +33,18 @@
     351
    ]
   }
+ },
+ {
+  "id": "75419",
+  "title": "Death Star",
+  "mode": "3d",
+  "first": 1,
+  "last": 1307,
+  "end": 1307,
+  "revision": "ds-35b9e791fda2",
+  "guided": true,
+  "bags": 81,
+  "books": 6,
+  "cover": 1307
  }
 ]

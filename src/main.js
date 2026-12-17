@@ -124,8 +124,10 @@ const { first, last } = book,
   pageCount = last - first + 1,
   defender = book.id === '10317',
   reading = book.mode === 'diagram'
+const guided = book.guided
 selectBook(book.id)
 document.body.classList.toggle('reading', reading)
+document.body.classList.toggle('guided', !!guided)
 const heading = document.querySelector('h1')
 heading.textContent = book.title
 if (defender) {
@@ -174,7 +176,7 @@ let pageSelected = false,
   saveTimer
 // The Wrangler has a shared chassis, alternative finishes and a shared display.
 const editions = book.id === '77984' ? book.editions : null
-const bagCount = editions ? 24 : 15
+const bagCount = book.bags ?? (editions ? 24 : 15)
 let edition =
   editions && Object.hasOwn(editions, saved.edition) ? saved.edition : editions ? '12' : null
 const choices = editions ? ['12', '10', '29', '18'] : []
@@ -272,7 +274,7 @@ function playerUI() {
     $('play').dataset.playing = String(playing)
     $('play').innerHTML = icon(playing ? 'Pause' : 'Play')
   }
-  $('stop').disabled = !playing && position <= 0.001
+  $('stop').disabled = !playing && (reading ? position === 0 : position <= 0.001)
   label(
     'play',
     playing
@@ -294,8 +296,8 @@ function playerUI() {
   $('manual').classList.toggle('active', manual)
   $('prev').disabled = page.page === first
   $('next').disabled = page.page === last
-  $('rew').disabled = position <= 0.001
-  $('fwd').disabled = position >= data.ticks.length
+  $('rew').disabled = reading ? tick.index === 0 : position <= 0.001
+  $('fwd').disabled = reading ? tick.index === data.ticks.length - 1 : position >= data.ticks.length
 }
 function setPlaying(value) {
   playing = value
@@ -310,7 +312,7 @@ function setPlaying(value) {
 function changeMode(next) {
   if (overview === next) return
   save()
-  if (!next && !position && previewCamera && !guideCamera) guideCamera = previewCamera
+  if (!guided && !next && !position && previewCamera && !guideCamera) guideCamera = previewCamera
   if (!next && returnManual !== null) {
     manual = returnManual
     returnManual = null
@@ -359,6 +361,10 @@ function preview(v, resetCamera = false) {
   save()
 }
 function stepTitle(t) {
+  if (guided && t.event.n) {
+    const prefix = t.pg.section === book.title ? '' : t.pg.section + ' · '
+    return prefix + (t.event.action === 'Detail' ? 'Detail ' : 'Step ') + t.event.n
+  }
   if (!defender && !t.event.n) return t.pg.title
   if (t.event.n) return 'Step ' + t.event.n
   return t.pg.page >= 240
@@ -373,17 +379,22 @@ function stepTitle(t) {
           : 'Axe'
         : 'Sand plates'
 }
+function manualSheet() {
+  return overview && guided ? data.page(version) : page
+}
 function diagram() {
   $('workspace').classList.toggle('with-manual', manual)
   visible('guide', manual)
   if (!manual) return
-  $('diagram').src = asset('/pages/' + page.page + '.webp')
-  const label = page.sourceBook
-    ? 'Book ' + page.sourceBook + ' · PDF page ' + page.sourcePage
-    : 'Page ' + page.page
-  $('guide').querySelector('.caption').textContent = label + '  ·  ' + page.title
+  const sheet = manualSheet()
+  $('diagram').src = asset('/pages/' + sheet.page + '.webp')
+  const label = sheet.sourceBook
+    ? 'Book ' + sheet.sourceBook + ' · PDF page ' + sheet.sourcePage
+    : 'Page ' + sheet.page
+  $('guide').querySelector('.caption').textContent = label + '  ·  ' + sheet.title
 }
 function tray() {
+  if (reading) return
   const event = tick.event
   if (playing && rate >= 8 && !(editions ? [284, 285] : [240, 241]).includes(page.page)) {
     $('partstoggle').textContent = 'Pause to inspect parts'
@@ -436,8 +447,9 @@ function tray() {
               ...part,
               members: frame.pieces,
               id: frame.pieces.map((piece) => piece.id).join(' + '),
-              name:
-                editions && event.n === 408
+              name: guided
+                ? 'Minifigure assembly'
+                : editions && event.n === 408
                   ? 'Windshield wiper'
                   : event.n === 418
                     ? 'Reused support'
@@ -454,7 +466,7 @@ function tray() {
   const title = action || 'Parts for ' + stepTitle(tick).toLowerCase() + ' · ' + total
   $('partstoggle').innerHTML =
     title + (parts.size && !event.batch ? icon(collapsed ? 'ChevronUp' : 'ChevronDown') : '')
-  $('partstoggle').disabled = !parts.size || !!event.batch
+  $('partstoggle').disabled = (!parts.size && !event.manual) || !!event.batch
   $('tray').replaceChildren()
   visible('tray', !collapsed && !!parts.size && !event.batch)
   if (!collapsed && !event.batch)
@@ -516,10 +528,10 @@ function refresh() {
     previous = tick
     previewTick = data.ticks[data.page(version).end - 1]
     $('page').textContent = n
-    $('pagetitle').textContent = page.title
+    $('pagetitle').textContent = guided ? page.section : page.title
     $('status').textContent = overview
       ? 'Model preview'
-      : !defender && !editions
+      : !defender && !editions && !guided
         ? 'Build guide'
         : page.bag
           ? 'Bag ' + page.bag + ' of ' + bagCount
@@ -532,7 +544,7 @@ function refresh() {
     $('meta').innerHTML = overview
       ? defender
         ? '2,335 pieces <b>·</b> 15 bags'
-        : editions
+        : editions || guided
           ? '3D reconstruction · ' + pageCount + ' pages'
           : pageCount + ' pages · ' + data.bricks.length + ' parts'
       : page.pieces
@@ -546,7 +558,9 @@ function refresh() {
     visible('hints', overview && !manual)
     visible('focus', !overview)
     $('step').textContent = stepTitle(tick)
-    $('brick').textContent = 'Move ' + (i - page.start + 1) + ' / ' + len
+    $('brick').textContent = guided
+      ? 'Book ' + page.sourceBook + ' · p. ' + page.sourcePage + ' · Bag ' + page.bag
+      : 'Move ' + (i - page.start + 1) + ' / ' + len
     if (!overview && (!manual || chooseJeep)) tray()
     if (changedPage) diagram()
     playerUI()
@@ -562,7 +576,7 @@ function seek(pos, run = false) {
 }
 function go(p, run = false) {
   const pg = data.page(clamp(p, first, last))
-  seek(run ? pg.start + 0.001 : pg.end, run)
+  seek(run || reading ? pg.start + 0.001 : pg.end, run)
   pageSelected = !run
   playerUI()
 }
@@ -585,6 +599,7 @@ function play() {
   else seek(position, true)
 }
 function advance(delta) {
+  if (reading) return seek(clamp(tick.index + delta, 0, data.ticks.length - 1) + 0.001)
   if (editions && delta > 0 && position >= page.end && routePage(page.page, 1) !== page.page + 1)
     return seek(data.page(routePage(page.page, 1)).start + 1)
   if (
@@ -657,13 +672,23 @@ function browse() {
   modal(
     'Build pages',
     '',
-    '<div class="tools"><label for="jump">Go to page</label><input id="jump" type="number" min="' +
+    '<div class="tools">' +
+      (guided
+        ? '<select id="jumpType" aria-label="Go to"><option value="">Page</option></select>'
+        : '<label for="jump">Go to page</label>') +
+      '<input id="jump" aria-label="Number" type="number" min="' +
       first +
       '" max="' +
       last +
       '" value="' +
       page.page +
       '"><button id="submit" class="primary">Go</button><div class="grow"></div><select aria-label="Filter pages" id="bag"><option value="0">All pages</option>' +
+      (guided
+        ? Array.from(
+            { length: book.books },
+            (_, i) => '<option value="book-' + (i + 1) + '">Book ' + (i + 1) + '</option>',
+          ).join('')
+        : '') +
       Array.from(
         { length: bagCount },
         (_, i) => '<option value="' + (i + 1) + '">Bag ' + (i + 1) + '</option>',
@@ -677,9 +702,11 @@ function browse() {
   }
   const grid = $('grid')
   function render() {
-    const bag = +$('bag').value
+    const filter = $('bag').value
+    const bag = Number(filter)
     grid.replaceChildren()
     for (const pg of data.pages) {
+      if (filter.startsWith('book-') && filter !== 'book-' + pg.sourceBook) continue
       if (bag && (bag === -1 ? pg.page < 240 : pg.bag !== bag)) continue
       const b = document.createElement('button')
       b.innerHTML =
@@ -689,6 +716,9 @@ function browse() {
         pg.page +
         '</b><small>' +
         pg.title +
+        (guided
+          ? '</small><small>Book ' + pg.sourceBook + ' · p. ' + pg.sourcePage + ' · Bag ' + pg.bag
+          : '') +
         '</small>'
       b.onclick = () => choose(pg.page)
       if (pg === page) b.className = 'selected'
@@ -697,10 +727,33 @@ function browse() {
     grid.scrollTop = 0
     grid.querySelector('.selected')?.scrollIntoView({ block: 'center' })
   }
-  $('bag').hidden = !defender && !editions
+  $('bag').hidden = !defender && !editions && !guided
   $('bag').onchange = render
+  const stepIndex = new Map()
+  if (guided) {
+    for (const t of data.ticks) {
+      if (!t.event.n || t.event.action === 'Detail' || t.index !== t.event.start) continue
+      const section = t.pg.section
+      if (!stepIndex.has(section)) {
+        stepIndex.set(section, new Map())
+        $('jumpType').add(new Option(section + ' step', section))
+      }
+      stepIndex.get(section).set(t.event.n, t.index)
+    }
+    $('jumpType').onchange = () => {
+      const steps = stepIndex.get($('jumpType').value)
+      $('jump').max = steps ? steps.size : last
+      $('jump').value = steps ? 1 : page.page
+      $('jump').select()
+    }
+  }
   click('submit', () => {
-    if ($('jump').reportValidity()) choose(Math.round(+$('jump').value))
+    if (!$('jump').reportValidity()) return
+    const target = +$('jump').value
+    const steps = stepIndex.get($('jumpType')?.value)
+    if (!steps) return choose(target)
+    $('modal').close()
+    seek(steps.get(target) + 0.001)
   })
   $('jump').required = true
   $('jump').onkeydown = (e) => {
@@ -791,6 +844,20 @@ function compareHighlights() {
 function settings() {
   if (reading)
     return menu($('settings'), 'Diagrams', [
+      ...(guided
+        ? [
+            [
+              'Pause after each step',
+              stopAt === 'step',
+              () => (stopAt = stopAt === 'step' ? 'finish' : 'step'),
+            ],
+            [
+              'Pause after each page',
+              stopAt === 'page',
+              () => (stopAt = stopAt === 'page' ? 'finish' : 'page'),
+            ],
+          ]
+        : []),
       ['Start over', false, () => go(first)],
       ['Build library', false, () => $('library').click()],
     ])
@@ -822,13 +889,17 @@ function help() {
       'Using Brickplay',
       'small',
       '<p>Use G to browse pages, Space to play or pause and Esc to pause. Drag to move the view and scroll to zoom.</p><p>' +
-        (reading
-          ? 'This guide contains diagrams only. Play advances four seconds per page at normal speed.'
-          : editions
-            ? 'This is an approximate reconstruction. Use the original diagrams (M) for exact placement, stickers, steering and flexible parts. Choose a Jeep on pages 284–285. The East Dock sign and display follow each finish. <a href="' +
-              asset('/credits.txt') +
-              '" target="_blank">LDraw credits</a>'
-            : 'The 3D order comes from the imported model. Compare each step with the original diagram using M. Right-drag to pan.') +
+        (guided
+          ? 'This is an approximate 3D reconstruction. Press M for the original diagrams and G to jump by book, bag or step. The shuttle and display have separate step numbers. Use the arrows to move one brick at a time and Shift with an arrow to change pages. <a href="' +
+            asset('/credits.txt') +
+            '" target="_blank">Model and LDraw credits</a>'
+          : reading
+            ? 'This guide contains diagrams only. Play advances four seconds per page at normal speed.'
+            : editions
+              ? 'This is an approximate reconstruction. Use the original diagrams (M) for exact placement, stickers, steering and flexible parts. Choose a Jeep on pages 284–285. The East Dock sign and display follow each finish. <a href="' +
+                asset('/credits.txt') +
+                '" target="_blank">LDraw credits</a>'
+              : 'The 3D order comes from the imported model. Compare each step with the original diagram using M. Right-drag to pan.') +
         '</p>',
     )
   modal(
@@ -977,6 +1048,15 @@ function initInspection() {
   spread.oninput = () => separate(spread.value)
 }
 function initUI() {
+  if (reading) {
+    label('rew', 'Previous instruction (←)')
+    label('fwd', 'Next instruction (→)')
+    label('reset', 'Reset zoom and position (R)')
+    if (guided) {
+      label('focus', 'Fit the current step (C)')
+      label('reset', 'Show the full page (R)')
+    }
+  }
   // Pause on press, even if a frame renders between pointer down and up.
   let pausedOnPress = false
   $('play').onpointerdown = (e) => {
@@ -1042,6 +1122,7 @@ function initUI() {
     ),
   )
   click('partstoggle', () => {
+    if (tick.event.manual) return manualPage(page.page)
     collapsed = !collapsed
     tray()
     save()
@@ -1080,8 +1161,8 @@ function initUI() {
     save()
   })
   click('guideClose', () => $('manual').click())
-  click('diagram', () => manualPage(page.page))
-  click('expand', () => manualPage(page.page))
+  click('diagram', () => manualPage(manualSheet().page))
+  click('expand', () => manualPage(manualSheet().page))
   click('zoomIn', () => view.zoom(0.82))
   click('zoomOut', () => view.zoom(1 / 0.82))
   click('focus', () => view.focus())
@@ -1228,7 +1309,8 @@ async function start() {
       history.replaceState(history.state, '', url)
     }
   } else if (query >= first && query <= last) {
-    position = data.page(Math.floor(query)).end
+    const target = data.page(Math.floor(query))
+    position = reading ? target.start + 0.001 : target.end
     overview = false
     manual = returnManual ?? manual
     returnManual = null

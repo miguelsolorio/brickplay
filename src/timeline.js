@@ -51,6 +51,7 @@ export function compile(pages, edition = null) {
           route: pg.route,
         }
         if (pg.edition) piece.edition = pg.edition
+        if (event.placeOn) piece.placeOn = event.placeOn
         if (i >= event.spare) piece.spare = true
         if (pg.route !== 'import' && [292, 301].includes(p) && id === '2431.dat')
           piece.plate = i === 2 ? 7 : 8
@@ -72,7 +73,10 @@ export function compile(pages, edition = null) {
     )
     tick.group = active[0]
     tick.join = joins.find((j) => j.until === index)
-    if (tick.join)
+    if (event.placeFrom) {
+      const sources = [event.placeFrom].flat()
+      tick.moving = bricks.filter((b) => sources.includes(b.p) && b.placeOn === pg.page)
+    } else if (tick.join)
       tick.moving = bricks.filter(
         (b) =>
           b.route === pg.route &&
@@ -105,7 +109,9 @@ export function compile(pages, edition = null) {
       (!b.removed.edition || b.removed.edition === selected)
     )
       return false
-    if (!whole && pg.detailFrom && b.p < pg.detailFrom) return false
+    // A loose assembly (such as display figures) can wait off the work area.
+    if (b.placeOn && pg.page > b.p && pg.page < b.placeOn) return false
+    if (!whole && pg.detailFrom && b.p < pg.detailFrom && b.placeOn !== pg.page) return false
     if (b.spare && t.pg.page !== b.p) return false
     if (b.route !== pg.route && !(b.route === 'base' && pg.page >= 242)) return false
     return (
