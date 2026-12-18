@@ -1,0 +1,4 @@
+interface:
+  display_name: "Local Model Build"
+  short_description: "Run Brickplay builds and quality checks on this Mac"
+  default_prompt: "Use $local-model-build for this LEGO set. Delegate implementation, review, and retries to my local models and return a compact report."
