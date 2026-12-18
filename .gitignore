@@ -25,3 +25,6 @@ __pycache__/
 /public/sets/10293/pages/
 /public/sets/10293/thumb/*.webp
 !/public/sets/10293/thumb/finished.webp
+/public/sets/10308/pages/
+/public/sets/10308/thumb/*.webp
+!/public/sets/10308/thumb/finished.webp

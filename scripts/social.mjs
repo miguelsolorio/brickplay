@@ -5,6 +5,7 @@ import { setURL } from '../src/routes.js'
 
 const layouts = {
   10293: ['Santa’s\nVisit', 795, 645, 840, 76],
+  10308: ['Holiday\nMain Street', 800, 640, 845, 68],
   10317: ['Land Rover\nDefender 90', 760, 656, 843, 67],
   77984: ['Jurassic Park\nJeep Wrangler', 868, 665, 847, 62],
   75419: ['Death Star', 810, 584, 837, 78],

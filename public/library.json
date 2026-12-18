@@ -20,19 +20,19 @@
   "cover": "finished",
   "revision": "jp-1fb16209794f",
   "editions": {
-   "12": [
-    286,
-    310
-   ],
    "10": [
     311,
     329
    ],
-   "29": [
+   "12": [
+    286,
+    310
+   ],
+   "18": [
     330,
     351
    ],
-   "18": [
+   "29": [
     330,
     351
    ]
@@ -92,7 +92,7 @@
  },
  {
   "id": "10293",
-  "title": "Santa\u2019s Visit",
+  "title": "Santa’s Visit",
   "first": 1,
   "last": 202,
   "end": 202,
@@ -102,5 +102,18 @@
   "books": 2,
   "bags": 9,
   "revision": "5324bd8e2309f2f8"
+ },
+ {
+  "id": "10308",
+  "title": "Holiday Main Street",
+  "first": 1,
+  "last": 228,
+  "end": 228,
+  "mode": "3d",
+  "guided": true,
+  "cover": "finished",
+  "books": 4,
+  "bags": 7,
+  "revision": "a2635cd9f1dae961"
  }
 ]
