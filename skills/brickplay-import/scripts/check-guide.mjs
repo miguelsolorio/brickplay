@@ -37,6 +37,8 @@ for (const [index, row] of rows.entries()) {
         Number.isInteger(e.placeOn) && e.placeOn > row.page && e.placeOn <= rows.length,
         where,
       )
+    if (e.spare !== undefined)
+      assert.ok(Number.isInteger(e.spare) && e.spare > 0 && e.spare < e.parts.length, where)
     if (e.linked)
       assert.ok(
         e.linked.every((i) => Number.isInteger(i) && i > 0 && i < e.parts.length),
@@ -50,7 +52,11 @@ for (const b of bricks) {
   assert.ok(items[b.id] && colors[b.color], b.id + ' colour ' + b.color)
   assert.ok(b.matrix.length === 12 && b.matrix.every(Number.isFinite))
   assert.ok(visible(b, ticks[b.tick]), 'Hidden placement on page ' + b.p)
-  assert.ok(visible(b, ticks.at(-1), true), 'Missing final part from page ' + b.p)
+  assert.equal(
+    visible(b, ticks.at(-1), true),
+    !b.spare || b.p === rows.at(-1).page,
+    'Unexpected final visibility for ' + b.id + ' from page ' + b.p,
+  )
 }
 for (const t of ticks) {
   const where = 'Page ' + t.pg.page + ', step ' + t.event.n

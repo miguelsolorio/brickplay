@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Explore 3D models one brick at a time.",
   "scripts": {
-    "test": "node tests/sequence.mjs && node tests/jeep.mjs && node tests/death-star.mjs && node tests/mercedes.mjs && node tests/falcon.mjs && node tests/stickers.mjs",
+    "test": "node tests/sequence.mjs && node tests/jeep.mjs && node tests/death-star.mjs && node tests/mercedes.mjs && node tests/falcon.mjs && node tests/alpine.mjs && node tests/stickers.mjs",
     "dev": "vite",
     "build": "vite build",
     "build:site": "node scripts/build-site.mjs && node tests/social.mjs",
