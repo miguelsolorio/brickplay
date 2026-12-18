@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { setURL } from '../src/routes.js'
 
 const layouts = {
+  10293: ['Santa’s\nVisit', 795, 645, 840, 76],
   10317: ['Land Rover\nDefender 90', 760, 656, 843, 67],
   77984: ['Jurassic Park\nJeep Wrangler', 868, 665, 847, 62],
   75419: ['Death Star', 810, 584, 837, 78],
@@ -22,6 +23,7 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   for (const [id, [name, w, h, cx, size]] of Object.entries(layouts)) {
+    if (process.argv[2] && id !== process.argv[2]) continue
     await page.goto(setURL(base, id, { finished: true }).href)
     await page.waitForSelector('#loading', { state: 'hidden' })
     await page.evaluate(

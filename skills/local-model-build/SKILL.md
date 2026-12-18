@@ -37,6 +37,8 @@ The adapter receives phase, absolute job JSON path and run directory as argument
 - Check book and step mapping, part identity, colors, quantities, placement order, unsupported groups and collisions. Verify playback and offline output where applicable. Compare renders with instruction diagrams locally, including reported failures on mobile. Distinguish sampled visual review from exhaustive mechanical checks.
 - Launch once and wait for completion. Avoid short polling, reading raw logs, copying images into Codex, directing individual swaps or manually rewriting local solutions. Send brief milestone updates from status.json only when useful. If blocked, inspect one concise diagnostic and return the best verified stage with the specific blocker. Honor any stricter user budget.
 
+After a verified build, follow [the catalog and delivery checklist](../brickplay-local-first/SKILL.md#deliver-the-reviewed-set) for installation and any requested commit or deployment.
+
 Return a short report with the preview or deliverables, checks passed, unresolved risks, actual models used, retry count and any Codex intervention. Keep the local run report available for comparison. Never imply a complete build from a controller test.
 
 The bundled controller records usage even on blocked runs. Always include local and Codex token counters and available daily and weekly limit snapshots before and after work. Follow [the accounting rules](ADAPTER.md#accounting) for refresh, missing data, reset boundaries and rolling windows.

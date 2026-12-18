@@ -5,7 +5,7 @@ description: Build, repair, or review a LEGO set in this Brickplay checkout usin
 
 # Brickplay Local First
 
-Use the checkout's `skills/` directory even when invoked through `.agents/skills/`. Keep Codex work to setup, one dispatch, genuine blockers and a concise report. Honor explicit overrides. Keep private sources, model outputs and previews in an isolated job under `tmp/`. Never publish, commit, or upload as part of this workflow.
+Use the checkout's `skills/` directory even when invoked through `.agents/skills/`. Keep Codex work to setup, one dispatch, genuine blockers and a concise report. Honor explicit overrides. Keep private sources, model outputs and previews in an isolated job under `tmp/`. Commit, push and deploy only when authorized. Keep private inputs out of all deliveries.
 
 ## Dispatch once
 
@@ -27,6 +27,15 @@ Wait for completion. Read the compact result or `status.json`. Keep screenshots,
 - Preserve PDF positions through page trimming, bag changes and step resets. Reassemble fragmented inventory images, reconcile whole book/image references against printed capacities and verify each numbered step after placement. Keep tools, figure components, physical pieces and linked CAD children separate.
 - Preserve transforms. Pair linked instances by verified contact and color. Repair unsupported groups by exchanging identical instances within a section. Check simultaneous groups, approved independent starts, exact step counts, design/color differences and new overlap pairs. Never silence a discrepancy by editing printed quantities or broadening exceptions. Keep uncertain builds in staging.
 - Require npm tests, offline playback on every page and sampled visual review including corrected or flagged pages, section changes, figures and finished desktop/mobile views. For figure issues include the reported view, section inspection and final scene. Check wrists, accessories, alternate headwear and visibility. Record sample coverage, uncertainties and source substitutions separately.
+
+## Deliver the reviewed set
+
+A successful preview is a checkpoint. Track preview, installed catalog, commit, remote branch and live site separately. Complete every stage the user requested. For a build, install the verified result in the checkout unless the user requested preview only. For a review, leave the original untouched unless repairs were requested.
+
+1. Merge only the reviewed entry into the checkout’s `public/library.json`. Copy its matching `public/sets/<id>/` files from the verified preview. Preserve other sets and unrelated edits. Keep credits and substitutions. Render a finished-model `thumb/finished.webp`, set `cover` to `finished` and exclude PDFs, source CAD, page renders and numbered thumbnails from Git. Check the installed set with `npm test`, `npm run offline` and `node skills/brickplay-import/scripts/verify.mjs "$id"`.
+2. For a requested commit, stage the **catalog and set assets** alongside relevant tests and code. Run `node skills/brickplay-local-first/scripts/check-delivery.mjs "$id" commit` before committing. Inspect the staged diff and confirm the resulting commit contains the intended set. A profile under `skills/` alone cannot install a set.
+3. For requested publication, before committing add the ID to `scripts/build-site.mjs`, add a layout in `scripts/social.mjs`, render and stage the card with `npm run social -- "$id"` against the local dev server. Check credits, external manual, deep link and privacy. Run `npm run build:site` and use the delivery check with `site` instead of `commit`.
+4. Follow `AGENTS.md`. When authorized to publish, push to `main`, follow the exact commit’s `.github/workflows/deploy.yml` run to success and repeat the delivery check with `live`. Verify the live catalog, assets, finished view and first page. Never upload directly. Report commit, workflow and live links when applicable. If any requested stage fails, identify exactly where delivery stopped.
 
 ## Always account for usage
 

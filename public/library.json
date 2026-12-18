@@ -89,5 +89,18 @@
   "books": 2,
   "bags": 10,
   "revision": "1f60abc6bac49131"
+ },
+ {
+  "id": "10293",
+  "title": "Santa\u2019s Visit",
+  "first": 1,
+  "last": 202,
+  "end": 202,
+  "mode": "3d",
+  "guided": true,
+  "cover": "finished",
+  "books": 2,
+  "bags": 9,
+  "revision": "5324bd8e2309f2f8"
  }
 ]

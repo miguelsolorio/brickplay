@@ -5,6 +5,7 @@ import { readRoute, setURL, sitePath } from '../src/routes.js'
 
 const base = 'https://miguelsolorio.com' + sitePath
 const books = JSON.parse(readFileSync('dist/site/library.json'))
+assert.ok(books.some((book) => book.id === '10293'), 'Santa’s Visit missing from published catalog')
 const images = new Set()
 for (const { id, title, first } of books) {
   const url = setURL(base, id)
