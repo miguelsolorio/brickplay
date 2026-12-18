@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brickplay Local First"
+  short_description: "Build and review LEGO sets with local models"
+  default_prompt: "Use $brickplay-local-first to build or repair this set with local models and summarize the verified results."
