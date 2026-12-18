@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brickplay Frontier Build"
+  short_description: "Build, test and catalog LEGO sets with a frontier agent"
+  default_prompt: "Use $brickplay-frontier-build to find or reconstruct this set’s 3D model, verify it, add it to the Brickplay catalog and report token usage."

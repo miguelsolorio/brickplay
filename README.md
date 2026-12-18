@@ -91,7 +91,13 @@ Each `parts.json` has a `stickers` table keyed by placement index in the compile
 
 ## Add a manual
 
-In Codex, use the [Brickplay import skill](skills/brickplay-import/SKILL.md). To install it on another machine, copy `skills/brickplay-import` into `~/.codex/skills/`, open this project in Codex and attach the manual and any matching model.
+For a full 3D build, use [Brickplay Frontier Build](skills/brickplay-frontier-build/SKILL.md) in this checkout. Invoke `$brickplay-frontier-build` in Codex or `/brickplay-frontier-build` in Claude Code or Antigravity. The current agent finds or reconstructs the model, reviews the steps, verifies offline playback and adds the set to the local catalog. Ask for a preview only to leave the catalog untouched.
+
+> $brickplay-frontier-build Build this set from the attached manuals, check the model and add it to my catalog.
+
+Run `python3 skills/brickplay-frontier-build/scripts/usage.py history` to compare builds. [Token accounting](skills/brickplay-frontier-build/usage.md) depends on the counters the host provides. For local model workers, use [Brickplay Local First](skills/brickplay-local-first/SKILL.md).
+
+For a manual import without per-build usage tracking, Codex also supports the [Brickplay import skill](skills/brickplay-import/SKILL.md). To install it on another machine, copy `skills/brickplay-import` into `~/.codex/skills/`, open this project in Codex and attach the manual and any matching model.
 
 > $brickplay-import Add this manual to my library and verify playback.
 
