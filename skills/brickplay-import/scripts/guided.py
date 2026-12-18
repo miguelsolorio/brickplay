@@ -195,7 +195,13 @@ def bake(args, rows, dest, key):
                     "Expected a nonnegative quantity",
                 )
                 compared += 1
-            if expected is not None and expected != len(event["parts"]):
+            quantity=len(event["parts"])
+            if "physicalPieces" in event:
+                linked=event.get("linked",[])
+                check(all(type(i) is int and 0<i<quantity for i in linked) and len(set(linked))==len(linked) and
+                      event["physicalPieces"]==quantity-len(linked), "Invalid linked physical count")
+                quantity=event["physicalPieces"]
+            if expected is not None and expected != quantity:
                 mismatches.append(
                     [
                         row["sourceBook"],
@@ -205,7 +211,7 @@ def bake(args, rows, dest, key):
                         row["section"],
                         n,
                         expected,
-                        len(event["parts"]),
+                        quantity,
                     ]
                 )
     with (work / "review.csv").open("w", newline="") as f:

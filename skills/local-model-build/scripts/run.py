@@ -1,11 +1,14 @@
 """Run a trusted Brickplay adapter sequentially. Keep verbose output local."""
+
 import argparse
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import time
+from pathlib import Path
+
+from metrics import capture
 
 MODELS = {
     "implement": "qwen/qwen3-coder-next",
@@ -32,6 +35,10 @@ def main():
         parser.error("Use a fresh run directory to preserve earlier evidence")
     root.mkdir(parents=True)
     start = time.monotonic()
+    try:
+        capture(root, job.parent)
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
     history = []
     seen = set()
     issue = root / "issue.txt"
@@ -43,9 +50,19 @@ def main():
             return " ".join(f.read(limit).split())
 
     def status(state, reason=""):
-        data = dict(status=state, phase=phase, retries=attempt, reason=reason,
-                    seconds=round(time.monotonic() - start, 1), run=str(root))
+        data = dict(
+            status=state,
+            phase=phase,
+            retries=attempt,
+            reason=reason,
+            seconds=round(time.monotonic() - start, 1),
+            run=str(root),
+        )
         if state != "running":
+            try:
+                data["usage"] = capture(root)
+            except (OSError, ValueError, TypeError, KeyError):
+                data["usage"] = "unavailable"
             data["summary"] = read(root / "summary.txt", 900)
         temp = root / ".status.tmp"
         temp.write_text(json.dumps(dict(data, stages=history)))
@@ -61,18 +78,31 @@ def main():
                 issue.unlink(missing_ok=True)
             status("running")
             log = root / f"{attempt}-{phase}.log"
-            env = dict(os.environ, BRICKPLAY_MODEL=MODELS[phase],
-                       BRICKPLAY_ROUND=str(attempt))
+            env = dict(
+                os.environ, BRICKPLAY_MODEL=MODELS[phase], BRICKPLAY_ROUND=str(attempt)
+            )
             with log.open("xb") as stream:
-                result = subprocess.run([sys.executable, str(adapter), phase, str(job), str(root)],
-                                        stdin=subprocess.DEVNULL, stdout=stream,
-                                        stderr=subprocess.STDOUT, env=env)
-            history.append(dict(phase=phase, requested_model=MODELS[phase],
-                                code=result.returncode, log=log.name))
+                result = subprocess.run(
+                    [sys.executable, str(adapter), phase, str(job), str(root)],
+                    stdin=subprocess.DEVNULL,
+                    stdout=stream,
+                    stderr=subprocess.STDOUT,
+                    env=env,
+                )
+            history.append(
+                dict(
+                    phase=phase,
+                    requested_model=MODELS[phase],
+                    code=result.returncode,
+                    log=log.name,
+                )
+            )
             if result.returncode == 0:
                 continue
             if result.returncode != 10 or phase not in ("test", "inspect"):
-                return status("blocked", f"{phase} exited {result.returncode}. See {log.name}")
+                return status(
+                    "blocked", f"{phase} exited {result.returncode}. See {log.name}"
+                )
             reason = read(issue, 240)
             if not reason:
                 return status("blocked", "Missing failure signature")

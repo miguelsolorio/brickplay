@@ -24,10 +24,10 @@ Run one model at a time. Use LM Studio loopback or local MLX. Respect busy insta
 
 ## Run without micromanaging
 
-Prefer an existing trusted end-to-end local runner with bounded retries. Otherwise use [scripts/run.py](scripts/run.py) with a trusted Python adapter for the job. Check capabilities before starting. The existing local-evals/brickplay.py checks manual pages only. Alpine Lodge's set-specific scripts contain fixed indices and cannot serve as a generic importer.
+For manual sequencing with a CAD placement reference and printed inventory, use [scripts/adapter.py](scripts/adapter.py) with [scripts/run.py](scripts/run.py). Follow [ADAPTER.md](ADAPTER.md) for setup, local model checks, job fields, evidence and metrics. Resolve this directory from the Brickplay checkout. Check capabilities before starting. The existing local-evals/brickplay.py checks manual pages only. Alpine Lodge's set-specific scripts contain fixed indices and cannot serve as a generic importer.
 
 ```sh
-"$project/.venv/bin/python" "$skill/scripts/run.py" "$adapter" "$job_json" "$new_run_dir"
+"$project/.venv/bin/python" "$skill/scripts/run.py" "$skill/scripts/adapter.py" "$job_json" "$new_run_dir"
 ```
 
 The adapter receives phase, absolute job JSON path and run directory as arguments. It reads BRICKPLAY_MODEL and BRICKPLAY_ROUND from the environment. Use local models to produce any missing set-specific logic. If a trusted adapter or essential capability is missing, identify the gap briefly and stop before spending the user's budget on a Codex-led implementation.
@@ -38,3 +38,5 @@ The adapter receives phase, absolute job JSON path and run directory as argument
 - Launch once and wait for completion. Avoid short polling, reading raw logs, copying images into Codex, directing individual swaps or manually rewriting local solutions. Send brief milestone updates from status.json only when useful. If blocked, inspect one concise diagnostic and return the best verified stage with the specific blocker. Honor any stricter user budget.
 
 Return a short report with the preview or deliverables, checks passed, unresolved risks, actual models used, retry count and any Codex intervention. Keep the local run report available for comparison. Never imply a complete build from a controller test.
+
+The bundled controller records usage even on blocked runs. Always include local and Codex token counters and available daily and weekly limit snapshots before and after work. Follow [the accounting rules](ADAPTER.md#accounting) for refresh, missing data, reset boundaries and rolling windows.

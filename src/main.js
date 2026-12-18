@@ -536,14 +536,15 @@ function refresh() {
         ? 'Jeep #' + edition
         : variants[version]
       : page.title
+    const pieceCount = page.physicalPieces ?? page.pieces
     $('meta').innerHTML = overview
       ? defender
         ? '2,335 pieces <b>·</b> 15 bags'
         : editions || guided
           ? '3D reconstruction · ' + pageCount + ' pages'
           : pageCount + ' pages · ' + data.bricks.length + ' parts'
-      : page.pieces
-        ? page.pieces + ' ' + (page.pieces === 1 ? 'piece' : 'pieces') + ' on this page'
+      : pieceCount
+        ? pieceCount + ' ' + (pieceCount === 1 ? 'piece' : 'pieces') + ' on this page'
         : tick.event.action || 'Attach assembly'
     viewButton()
     visible('fine', !overview)
