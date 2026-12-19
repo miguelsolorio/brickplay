@@ -1,0 +1,35 @@
+[android-ux mcp 2026-12-18T17:09:35.192Z] server/discover id=server-discover-probe-1 
+[android-ux mcp 2026-12-18T17:09:35.196Z] initialize client={"name":"claude-code","title":"Claude Code","version":"2.1.352","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"} protocol=2025-11-25 caps={"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}},"extensions":{"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"]}}}
+[android-ux mcp 2026-12-18T17:09:35.198Z] notifications/initialized id=- 
+[android-ux mcp 2026-12-18T17:09:35.198Z] tools/list id=1 
+[android-ux mcp 2026-12-18T17:09:35.198Z] resources/list id=2 
+[android-ux mcp 2026-12-18T17:21:35.378Z] server/discover id=server-discover-probe-1 
+[android-ux mcp 2026-12-18T17:21:35.380Z] initialize client={"name":"claude-code","title":"Claude Code","version":"2.1.352","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"} protocol=2025-11-25 caps={"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}},"extensions":{"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"]}}}
+[android-ux mcp 2026-12-18T17:21:35.381Z] notifications/initialized id=- 
+[android-ux mcp 2026-12-18T17:21:35.381Z] tools/list id=1 
+[android-ux mcp 2026-12-18T17:21:35.381Z] resources/list id=2 
+[android-ux mcp 2026-12-18T17:26:05.447Z] server/discover id=server-discover-probe-1 
+[android-ux mcp 2026-12-18T17:26:05.466Z] initialize client={"name":"claude-code","title":"Claude Code","version":"2.1.352","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"} protocol=2025-11-25 caps={"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}},"extensions":{"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"]}}}
+[android-ux mcp 2026-12-18T17:26:05.482Z] notifications/initialized id=- 
+[android-ux mcp 2026-12-18T17:26:05.482Z] tools/list id=1 
+[android-ux mcp 2026-12-18T17:26:05.482Z] resources/list id=2 
+[android-ux mcp 2026-12-18T23:32:21.476Z] server/discover id=server-discover-probe-1 
+[android-ux mcp 2026-12-18T23:32:21.478Z] initialize client={"name":"claude-code","title":"Claude Code","version":"2.1.353","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"} protocol=2025-11-25 caps={"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}},"extensions":{"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"]}}}
+[android-ux mcp 2026-12-18T23:32:21.479Z] notifications/initialized id=- 
+[android-ux mcp 2026-12-18T23:32:21.479Z] tools/list id=1 
+[android-ux mcp 2026-12-18T23:32:21.479Z] resources/list id=2 
+[android-ux mcp 2026-12-19T02:36:35.633Z] server/discover id=server-discover-probe-1 
+[android-ux mcp 2026-12-19T02:36:35.635Z] initialize client={"name":"claude-code","title":"Claude Code","version":"2.1.353","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"} protocol=2025-11-25 caps={"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}},"extensions":{"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"]}}}
+[android-ux mcp 2026-12-19T02:36:35.636Z] notifications/initialized id=- 
+[android-ux mcp 2026-12-19T02:36:35.636Z] tools/list id=1 
+[android-ux mcp 2026-12-19T02:36:35.636Z] resources/list id=2 
+[android-ux mcp 2026-12-19T05:51:03.655Z] server/discover id=server-discover-probe-1 
+[android-ux mcp 2026-12-19T05:51:03.666Z] initialize client={"name":"claude-code","title":"Claude Code","version":"2.1.332","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"} protocol=2025-11-25 caps={"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}}}
+[android-ux mcp 2026-12-19T05:51:03.678Z] notifications/initialized id=- 
+[android-ux mcp 2026-12-19T05:51:03.678Z] tools/list id=1 
+[android-ux mcp 2026-12-19T05:51:03.678Z] resources/list id=2 
+[android-ux mcp 2026-12-19T17:07:24.044Z] server/discover id=server-discover-probe-1 
+[android-ux mcp 2026-12-19T17:07:24.057Z] initialize client={"name":"claude-code","title":"Claude Code","version":"2.1.353","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"} protocol=2025-11-25 caps={"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}}}
+[android-ux mcp 2026-12-19T17:07:24.059Z] notifications/initialized id=- 
+[android-ux mcp 2026-12-19T17:07:24.059Z] tools/list id=1 
+[android-ux mcp 2026-12-19T17:07:24.059Z] resources/list id=2 

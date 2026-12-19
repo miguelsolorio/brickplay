@@ -5,7 +5,7 @@ export function initTooltips() {
   tip.popover = 'manual'
   tip.setAttribute('role', 'tooltip')
   document.body.append(tip)
-  const selector = 'button, #playbackSettings label, #books a'
+  const selector = 'button[data-tooltip], button[aria-label]'
   let anchor
   const observer = new ResizeObserver(() => {
     if (anchor && !anchor.getClientRects().length) hide()
@@ -24,10 +24,13 @@ export function initTooltips() {
     if (anchor === control) return
     hide()
     if (!control) return
-    const text = control.dataset.tooltip || control.getAttribute('aria-label') || control.innerText
-    if (!text.trim()) return
+    const text = (control.dataset.tooltip || control.getAttribute('aria-label') || '')
+      .trim()
+      .replace(/\s+/g, ' ')
+    const label = control.innerText.trim().replace(/\s+/g, ' ')
+    if (!text || (label && text.toLowerCase() === label.toLowerCase())) return
     anchor = control
-    tip.textContent = text.trim().replace(/\s+/g, ' ')
+    tip.textContent = text
     if (control.dataset.tooltip && !control.hasAttribute('aria-describedby'))
       control.setAttribute('aria-describedby', tip.id)
     tip.showPopover()

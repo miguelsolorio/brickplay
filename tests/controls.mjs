@@ -42,6 +42,10 @@ const checkTooltip = async (control, text) => {
   const { width, height } = page.viewportSize()
   assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height)
 }
+const noTooltip = async (control) => {
+  await control.hover()
+  assert(await tooltip.isHidden())
+}
 const shot = async (name) => {
   await page.waitForTimeout(280)
   await page.screenshot({ path: 'tmp/ui' + name + '.png' })
@@ -93,6 +97,8 @@ assert(await sound.isChecked())
 assert.equal(await full.isChecked(), false)
 await settings.screenshot({ path: 'tmp/playback-settings.png' })
 await checkTooltip(page.locator('#restart'), 'Restart from the first page')
+await noTooltip(pauseAfter('Each step'))
+await noTooltip(sound)
 await full.click()
 assert.equal((await read()).whole, true)
 await full.click()

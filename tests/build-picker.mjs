@@ -46,7 +46,40 @@ try {
   assert.equal(await links.count(), 1)
   await page.keyboard.press('Enter')
   await page.waitForSelector('#library:not(:disabled) #buildTitle:text("Death Star")')
-  console.log('Library search cutoff, filtering, keyboard access and build selection passed')
+
+  // Verify the picker scrolls to the currently selected build when opened.
+  await page.route(
+    '**/library.json',
+    async (route) => {
+      const response = await route.fetch()
+      const books = (await response.json()).slice(0, 3)
+      const tail = Array.from({ length: 12 }, (_, i) => ({
+        ...books[0],
+        id: 'sample-' + i,
+        title: 'Sample build ' + i,
+      }))
+      await route.fulfill({ response, json: [...tail, ...books] })
+    },
+    { times: 1 },
+  )
+  await page.goto(new URL('set/10317', url).href)
+  await page.waitForSelector('#library:not(:disabled)')
+  await button.click()
+  const list = page.locator('#books')
+  const current = list.locator('.current')
+  await page.waitForFunction(() => document.getElementById('books').scrollTop > 0)
+  const [listBox, currentBox] = await Promise.all([list.boundingBox(), current.boundingBox()])
+  assert(
+    currentBox.y >= listBox.y && currentBox.y + currentBox.height <= listBox.y + listBox.height,
+    'Expected selected build to be visible within #books',
+  )
+  // Searching resets scroll to top, and reopening scrolls back to current.
+  await search.fill('Sample build 0')
+  assert.equal(await list.evaluate((el) => el.scrollTop), 0)
+  await page.keyboard.press('Escape')
+  await button.click()
+  await page.waitForFunction(() => document.getElementById('books').scrollTop > 0)
+  console.log('Library search cutoff, filtering, keyboard access, scroll-to-selection and build selection passed')
 } finally {
   await browser.close()
 }

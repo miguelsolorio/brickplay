@@ -69,6 +69,14 @@ export function libraryButton(books, book, onOpen) {
     empty.hidden = matches.length > 0
   }
 
+  function revealCurrent() {
+    if (!picker.matches(':popover-open') || search.value.trim()) return
+    const current = list.querySelector('.current')
+    if (!current) return
+    list.scrollTop =
+      current.offsetTop - list.offsetTop - (list.clientHeight - current.offsetHeight) / 2
+  }
+
   function position() {
     const rect = button.getBoundingClientRect()
     picker.style.setProperty('--left', rect.left + 'px')
@@ -82,6 +90,7 @@ export function libraryButton(books, book, onOpen) {
     position()
     search.value = ''
     filter()
+    requestAnimationFrame(revealCurrent)
   }
   window.addEventListener('resize', () => {
     if (picker.matches(':popover-open')) position()
