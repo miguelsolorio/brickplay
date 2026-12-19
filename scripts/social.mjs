@@ -4,9 +4,15 @@ import { mkdirSync } from 'node:fs'
 import { setURL } from '../src/routes.js'
 
 const layouts = {
+  10252: ['Volkswagen\nBeetle', 820, 640, 845, 70],
+  10280: ['Flower\nBouquet', 760, 550, 850, 76],
+  10281: ['Bonsai\nTree', 800, 650, 845, 78],
   10293: ['Santa’s\nVisit', 795, 645, 840, 76],
   10308: ['Holiday\nMain Street', 800, 640, 845, 68],
   10317: ['Land Rover\nDefender 90', 760, 656, 843, 67],
+  21042: ['Statue of\nLiberty', 760, 620, 850, 76],
+  21321: ['International\nSpace Station', 880, 640, 850, 60],
+  75277: ['Boba Fett\nHelmet', 760, 540, 850, 76],
   77984: ['Jurassic Park\nJeep Wrangler', 868, 665, 847, 62],
   75419: ['Death Star', 810, 584, 837, 78],
   75192: ['Millennium\nFalcon', 850, 656, 840, 66],

@@ -9,5 +9,9 @@ export default function config() {
         id !== '10317' && mode === '3d' && !existsSync(`public/sets/${id}/pages/${first}.webp`),
     )
     .map(({ id }) => id)
-  return { define: { 'import.meta.env.EXTERNAL_MANUALS': JSON.stringify(external) } }
+  return {
+    define: { 'import.meta.env.EXTERNAL_MANUALS': JSON.stringify(external) },
+    // Generated offline HTML in output/ and tmp/ can exceed Node's string limit.
+    optimizeDeps: { entries: ['index.html'] },
+  }
 }
