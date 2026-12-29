@@ -21,13 +21,13 @@ For a hosted build, run `npm run build -- --base https://example.com/` using you
 
 ### Publish the portfolio player
 
-[Open Brickplay](https://miguelsolorio.com/projects/brickplay/). Run `npm run build:site` to produce `dist/site/` with the reviewed 3D models, including [Santa’s Visit](https://miguelsolorio.com/projects/brickplay/set/10293/). The public player uses a static page per set, such as [Jeep Wrangler](https://miguelsolorio.com/projects/brickplay/set/77984/). Append `?page=90` or `?view=finished` to link directly to a build page or finished model. Older `#/set/…` links still open in the player. Copy the updated address from the browser to share the set-specific preview. The Manual button opens the original instructions in a new tab. Scanned pages, page thumbnails and additional local imports stay private.
+[Open Brickplay](https://brickplay.miguelsolorio.com/). Run `npm run build:site` to produce `dist/site/` with the reviewed 3D models, including [Santa’s Visit](https://brickplay.miguelsolorio.com/set/10293/). The public player uses a static page per set, such as [Jeep Wrangler](https://brickplay.miguelsolorio.com/set/77984/). Append `?page=90` or `?view=finished` to link directly to a build page or finished model. Older `#/set/…` links still open in the player. Copy the updated address from the browser to share the set-specific preview. The Manual button opens the original instructions in a new tab. Scanned pages, page thumbnails and additional local imports stay private.
 
 Each published set has a 1200 × 630 Open Graph and Twitter card in `public/social/`. Run `npm run social` with the local dev server running to refresh them from the 3D models. To refresh one card, run `npm run social -- 10293` with its set number. When publishing a new set, add its layout in `scripts/social.mjs` and its ID in `scripts/build-site.mjs`. The site build verifies every preview and deep link.
 
-Every push to `main` runs the [deployment workflow](https://github.com/miguelsolorio/brickplay/actions/workflows/deploy.yml). It runs the tests, builds the public player and checks for private pages before uploading only `dist/site/`. The portfolio’s shared `deploy-project.yml` workflow publishes that artifact to `/projects/brickplay/` using this repository’s `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` secrets for the projects account.
+Cloudflare Pages publishes `dist/site/` from `main` to [Brickplay](https://brickplay.miguelsolorio.com/). Check or retry production deployments in Cloudflare Pages. GitHub Actions separately runs tests, builds the player and checks for private pages. `npm run deploy:site` now runs those checks only.
 
-To redeploy the current remote `main` without a new commit, select **Run workflow** on GitHub or run `npm run deploy:site` with the GitHub CLI signed in. Local edits are excluded. Never upload the full `dist/` or offline build.
+Never upload the full `dist/` or offline build.
 
 ### Link to a build
 
