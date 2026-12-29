@@ -1,4 +1,6 @@
-name: Deploy to miguelsolorio.com
+name: Verify site build
+
+# Cloudflare Pages publishes https://brickplay.miguelsolorio.com/ directly from GitHub.
 
 on:
   push:
@@ -8,7 +10,6 @@ on:
 permissions:
   contents: read
 
-# Let an active upload finish before publishing the latest push.
 concurrency:
   group: brickplay-production
   cancel-in-progress: false
@@ -40,14 +41,3 @@ jobs:
           path: dist/site/
           if-no-files-found: error
           retention-days: 1
-
-  deploy:
-    needs: build
-    uses: miguelsolorio/miguelsolorio.com/.github/workflows/deploy-project.yml@master
-    with:
-      slug: brickplay
-      artifact: brickplay-site
-    secrets:
-      FTP_SERVER: ${{ secrets.FTP_SERVER }}
-      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
