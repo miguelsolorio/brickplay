@@ -968,6 +968,74 @@ h2 {
 dialog.small {
   max-width: 474px;
 }
+#feedback {
+  display: grid;
+  gap: 12px;
+}
+#feedback label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 590;
+  cursor: pointer;
+}
+#feedbackCount {
+  margin-left: auto;
+  color: #58625e;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+#feedback textarea {
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: inherit;
+  line-height: 1.45;
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  padding: 11px 13px;
+  color: inherit;
+  border: 1px solid #929c97;
+  border-radius: 10px;
+}
+#feedback textarea:focus {
+  border-color: var(--ink);
+  outline: 2px solid #ff925d;
+  outline-offset: 2px;
+}
+#feedback label:has(input) {
+  min-height: 32px;
+}
+#feedback input {
+  accent-color: var(--ink);
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+#feedback p {
+  margin: 0;
+  line-height: 1.5;
+}
+#feedbackStatus:empty {
+  display: none;
+}
+#feedback #feedbackStatus {
+  color: var(--ink);
+  font-weight: 600;
+}
+#feedback > div {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+#feedback button {
+  min-height: 42px;
+}
+#feedback > button {
+  justify-self: end;
+}
 dialog.big {
   width: min(1240px, 96vw);
 }

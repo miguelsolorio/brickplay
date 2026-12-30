@@ -29,6 +29,12 @@ Cloudflare Pages publishes `dist/site/` from `main` to [Brickplay](https://brick
 
 Never upload the full `dist/` or offline build.
 
+### Send feedback
+
+On [Brickplay](https://brickplay.miguelsolorio.com/), choose **Send feedback** in Playback settings or Help. Only pressing **Send feedback** in the dialog sends the message to the developer. The set number is optional and unchecked by default. Leave out personal information. Feedback is kept for 180 days.
+
+The feedback form is limited to the production site. It sends no cookies or referrer and makes no automatic retries. A failed submission leaves the draft in the open dialog. Closing it clears the draft. Set `VITE_SIGNAL_FEEDBACK=off` during the site build to omit the integration. Run `node tests/feedback.mjs` after the default `npm run build:site` to exercise the form with intercepted requests.
+
 ### Link to a build
 
 | Path | Opens |

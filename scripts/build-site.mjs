@@ -16,6 +16,7 @@ const outDir = 'dist/site'
 const measurementId = 'G-PDB3DT24E5'
 await build({
   base,
+  define: { 'import.meta.env.BRICKPLAY_SITE': 'true' },
   build: { outDir, emptyOutDir: true, copyPublicDir: false },
   plugins: [
     {

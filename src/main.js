@@ -1,4 +1,5 @@
 import { initTooltips } from './tooltips'
+import { feedbackButton } from './feedback'
 import { highlightStyles } from './highlights'
 import { libraryButton, reader } from './books'
 import { readRoute, setURL, usesHash } from './routes'
@@ -45,6 +46,11 @@ import {
 import { compile, placementTime } from './timeline'
 import { enableAudio, playSnap } from './brick-sound'
 import { viewer, thumbnailer } from './viewer'
+
+const feedbackEnabled =
+  import.meta.env.BRICKPLAY_SITE &&
+  import.meta.env.VITE_SIGNAL_FEEDBACK !== 'off' &&
+  location.origin === 'https://brickplay.miguelsolorio.com'
 
 const icons = {
   BookOpen,
@@ -911,6 +917,7 @@ function initPlaybackSettings() {
   }
   click('chooseHighlight', compareHighlights)
   click('settingsHelp', help)
+  if (feedbackEnabled) $('settingsHelp').after(feedbackButton(modal, book.id))
   click('restart', () => {
     panel.hidePopover()
     seek(0.001)
@@ -923,6 +930,14 @@ function initPlaybackSettings() {
   window.addEventListener('resize', () => panel.hidePopover())
 }
 function help() {
+  showHelp()
+  if (feedbackEnabled) {
+    const button = feedbackButton(modal, book.id)
+    button.className = 'pill'
+    $('content').append(button)
+  }
+}
+function showHelp() {
   const inspectHelp =
     '<p>Click a brick to lift out its section. Click again to separate it, then open smaller sections or select a part. Play or scrub Build order to put the pieces back together. Esc returns to the paused build.</p>'
   if (manualURL)
